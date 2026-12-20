@@ -1,73 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" width="960" height="220" role="img" aria-label="5060 Solutions Aria Client — Exportable Rust SIP and SRTP Voice Core">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 220" width="1120" height="220" role="img" aria-labelledby="title desc">
+  <title id="title">Aria Client · 5060 Solutions</title>
+  <desc id="desc">Headless SIP signaling, SDES-SRTP media, and 16 kHz PCM audio bridge for Rust applications.</desc>
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b0b0f"/>
-      <stop offset="55%" stop-color="#11131c"/>
-      <stop offset="100%" stop-color="#131024"/>
+    <linearGradient id="bg" x2="1" y2=".6">
+      <stop stop-color="#0B0B0F"/>
+      <stop offset="1" stop-color="#131F32"/>
     </linearGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#8b5cf6"/>
-      <stop offset="50%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#087f72"/>
-    </linearGradient>
-    <linearGradient id="wave" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.15"/>
-      <stop offset="50%" stop-color="#8b5cf6" stop-opacity="0.7"/>
-      <stop offset="100%" stop-color="#087f72" stop-opacity="0.25"/>
-    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#103350"/>
+      <stop offset="1" stop-color="#103350" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.15" fill="#7ACDFF" opacity=".13"/>
+    </pattern>
+    <clipPath id="panel">
+      <rect width="1120" height="220" rx="22"/>
+    </clipPath>
   </defs>
+  <g clip-path="url(#panel)">
+    <rect width="1120" height="220" fill="url(#bg)"/>
+    <ellipse cx="255" cy="95" rx="630" ry="260" fill="url(#light)" opacity=".67"/>
+    <rect width="1120" height="220" fill="url(#grid)"/>
 
-  <rect x="1" y="1" width="958" height="218" rx="14" fill="url(#bg)" stroke="#232635" stroke-width="1.5"/>
+    <!-- Mark (matching 5060 Solutions / aria-mobile-core) -->
+    <g transform="translate(52 44)">
+      <rect width="132" height="132" rx="28" fill="#0B0B0F" stroke="#1E354D" stroke-width="1.5"/>
+      <path d="M24 62v8" fill="none" stroke="#0EA5E9" stroke-width="7" stroke-linecap="round"/>
+      <path d="M38 51v30" fill="none" stroke="#0EA5E9" stroke-width="7" stroke-linecap="round"/>
+      <path d="M52 60v12" fill="none" stroke="#0EA5E9" stroke-width="7" stroke-linecap="round"/>
+      <path d="M66 43v46" fill="none" stroke="#85D6FF" stroke-width="7" stroke-linecap="round"/>
+      <path d="M80 54v24" fill="none" stroke="#0EA5E9" stroke-width="7" stroke-linecap="round"/>
+      <path d="M94 49v34" fill="none" stroke="#79E4D0" stroke-width="7" stroke-linecap="round"/>
+      <path d="M108 62v8" fill="none" stroke="#0EA5E9" stroke-width="7" stroke-linecap="round"/>
+    </g>
 
-  <!-- Subtle waveform bars on the right -->
-  <g fill="url(#wave)" opacity="0.85">
-    <rect x="688" y="88" width="6" height="44" rx="3"/>
-    <rect x="702" y="70" width="6" height="80" rx="3"/>
-    <rect x="716" y="54" width="6" height="112" rx="3"/>
-    <rect x="730" y="78" width="6" height="64" rx="3"/>
-    <rect x="744" y="46" width="6" height="128" rx="3"/>
-    <rect x="758" y="64" width="6" height="92" rx="3"/>
-    <rect x="772" y="38" width="6" height="144" rx="3"/>
-    <rect x="786" y="74" width="6" height="72" rx="3"/>
-    <rect x="800" y="56" width="6" height="108" rx="3"/>
-    <rect x="814" y="82" width="6" height="56" rx="3"/>
-    <rect x="828" y="66" width="6" height="88" rx="3"/>
-    <rect x="842" y="86" width="6" height="48" rx="3"/>
-    <rect x="856" y="74" width="6" height="72" rx="3"/>
-    <rect x="870" y="92" width="6" height="36" rx="3"/>
-    <rect x="884" y="98" width="6" height="24" rx="3"/>
-  </g>
+    <!-- Title & crisp lead -->
+    <text x="218" y="96" fill="#F4F5F2" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="40" font-weight="700" letter-spacing="-0.8">
+      Aria Client
+    </text>
+    <text x="218" y="132" fill="#96AFC6" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="400">
+      Shared SIP signaling, SDES-SRTP encryption, and 16 kHz PCM media core in Rust.
+    </text>
 
-  <!-- Brand eyebrow -->
-  <text x="48" y="56" fill="#a78bfa" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" letter-spacing="1.4">
-    5060 SOLUTIONS · ARIA ECOSYSTEM
-  </text>
-
-  <!-- Title -->
-  <text x="48" y="102" fill="#f8fafc" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="38" font-weight="700" letter-spacing="-0.6">
-    Aria Client
-  </text>
-
-  <!-- Subtitle -->
-  <text x="48" y="136" fill="#94a3b8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="400">
-    Embeddable Rust SIP + SDES-SRTP voice engine with an app-agnostic 16 kHz PCM bridge
-  </text>
-
-  <!-- Accent divider -->
-  <rect x="48" y="154" width="120" height="3" rx="1.5" fill="url(#accent)"/>
-
-  <!-- Feature pills -->
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="500">
-    <rect x="48" y="170" width="132" height="26" rx="6" fill="#171925" stroke="#2d3145"/>
-    <text x="114" y="187" fill="#c4b5fd" text-anchor="middle">RFC 3261 · TLS</text>
-
-    <rect x="190" y="170" width="146" height="26" rx="6" fill="#171925" stroke="#2d3145"/>
-    <text x="263" y="187" fill="#5eead4" text-anchor="middle">SDES-SRTP · Opus</text>
-
-    <rect x="346" y="170" width="116" height="26" rx="6" fill="#171925" stroke="#2d3145"/>
-    <text x="404" y="187" fill="#93c5fd" text-anchor="middle">WebRTC AEC3</text>
-
-    <rect x="472" y="170" width="150" height="26" rx="6" fill="#171925" stroke="#2d3145"/>
-    <text x="547" y="187" fill="#e2e8f0" text-anchor="middle">20 ms PCM Bridge</text>
+    <!-- Hairline rule + monospace footer -->
+    <path d="M218 156H1064" fill="none" stroke="#28415B" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="218" y="180" fill="#85D6FF" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="500">
+      5060 Solutions
+    </text>
+    <text x="1064" y="180" fill="#79E4D0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" text-anchor="end">
+      UDP · TCP · PQ TLS    SDES-SRTP · Opus · G.711    WebRTC AEC3    16 kHz PCM
+    </text>
   </g>
 </svg>
