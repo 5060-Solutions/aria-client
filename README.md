@@ -30,7 +30,7 @@ let client = AriaClient::start(ClientConfig {
     media_ip: None,
     rtp_ports: (20_000, 20_100),
     srtp: MediaSecurity::Required,
-    apm: Apm::WebRtc,
+    apm: Apm::Client,
     listeners: Vec::new(),
     keepalive_secs: 25,
 }).await?;
