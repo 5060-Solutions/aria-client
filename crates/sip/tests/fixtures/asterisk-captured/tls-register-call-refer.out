@@ -1,0 +1,128 @@
+=== account user=1099 registrar=sips:127.0.0.1:15061 next_hop=127.0.0.1:15061 transport=tls expires=600
+@0ms send tls 127.0.0.1:15061
+| REGISTER sips:127.0.0.1:15061 SIP/2.0
+| Via: SIP/2.0/TLS 192.0.2.10:5071;branch=z9hG4bKc2752e50fd7dc126f756cc8e;rport
+| Max-Forwards: 70
+| From: <sips:1099@127.0.0.1>;tag=0eff4ecb23082c1b
+| To: <sips:1099@127.0.0.1>
+| Call-ID: cde46f4b8147c314b107e8d778e9bc3a
+| CSeq: 1 REGISTER
+| Contact: <sips:1099-f222a20b2192@192.0.2.10:5071;ob>;+sip.instance="<urn:uuid:5922329e-0c5c-4306-ab0f-9d60da4ae148>";reg-id=1
+| Expires: 600
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer, outbound
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+=== recv tls 127.0.0.1:15061
+@0ms send tls 127.0.0.1:15061
+| REGISTER sips:127.0.0.1:15061 SIP/2.0
+| Via: SIP/2.0/TLS 192.0.2.10:5071;branch=z9hG4bKf92f4cf1dfc723b4dc327641;rport
+| Max-Forwards: 70
+| From: <sips:1099@127.0.0.1>;tag=0eff4ecb23082c1b
+| To: <sips:1099@127.0.0.1>
+| Call-ID: cde46f4b8147c314b107e8d778e9bc3a
+| CSeq: 2 REGISTER
+| Contact: <sips:1099-f222a20b2192@192.0.2.10:5071;ob>;+sip.instance="<urn:uuid:5922329e-0c5c-4306-ab0f-9d60da4ae148>";reg-id=1
+| Expires: 600
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer, outbound
+| User-Agent: Regular/test
+| Authorization: Digest username="1099", realm="asterisk", nonce="1793307937/3bae21460e50461dc9a169dd98244894", uri="sips:127.0.0.1:15061", response="54f7c8da8cc7021ed9b00c2324ddf81d", qop=auth, nc=00000001, cnonce="9e3af7368f286db7", opaque="434b8e0b7606a89c"
+| Content-Length: 0
+| 
+=== recv tls 127.0.0.1:15061
+event Registered { account: AccountId(1), expires: 599 }
+=== recv tls 127.0.0.1:15061
+@0ms send tls 127.0.0.1:15061
+| SIP/2.0 100 Trying
+| Via: SIP/2.0/TLS 127.0.0.1:15061;rport;branch=z9hG4bKPjd90f7121-1ef1-412d-9b5d-11b578839e8e;alias
+| From: <sip:2001@172.18.0.2>;tag=fc5417cb-5dd5-4417-96c2-310ff882ac77
+| To: <sips:1099-f222a20b2192@172.18.0.1;ob>
+| Call-ID: b715fe7c-cbb8-4f37-9f1f-462a6cc2ba97
+| CSeq: 22230 INVITE
+| Server: Regular/test
+| Content-Length: 0
+| 
+event Incoming { call: CallId(1), account: AccountId(1), info: InviteInfo { sip_call_id: "b715fe7c-cbb8-4f37-9f1f-462a6cc2ba97", from_uri: "sip:2001@172.18.0.2", from_display: None, to_uri: "sips:1099-f222a20b2192@172.18.0.1;ob", request_user: "1099-f222a20b2192", diversion: None, history_info: [], flow: FlowHeaders { aria_call_id: None, vars: {}, caller_lookup: None, truncated: false }, sdp: "v=0\r\no=- 1288917170 1288917170 IN IP4 127.0.0.1\r\ns=Asterisk\r\nc=IN IP4 127.0.0.1\r\nt=0 0\r\nm=audio 21008 RTP/SAVP 0 101\r\na=crypto:1 AES_CM_128_HMAC_SHA1_80 inline:4Zhoa0OOo+YbTIr3OsuGI1iwzC43C6h+MHlNxjKy\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:101 telephone-event/8000\r\na=fmtp:101 0-16\r\na=ptime:20\r\na=maxptime:140\r\na=sendrecv\r\n" } }
+=== command answer call=1
+@0ms send tls 127.0.0.1:15061
+| SIP/2.0 200 OK
+| Via: SIP/2.0/TLS 127.0.0.1:15061;rport;branch=z9hG4bKPjd90f7121-1ef1-412d-9b5d-11b578839e8e;alias
+| From: <sip:2001@172.18.0.2>;tag=fc5417cb-5dd5-4417-96c2-310ff882ac77
+| To: <sips:1099-f222a20b2192@172.18.0.1;ob>;tag=1a4bf16f50f76c03
+| Call-ID: b715fe7c-cbb8-4f37-9f1f-462a6cc2ba97
+| CSeq: 22230 INVITE
+| Contact: <sips:1099-f222a20b2192@192.0.2.10:5071;ob>
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer
+| Session-Expires: 1800;refresher=uac
+| Require: timer
+| Server: Regular/test
+| Content-Type: application/sdp
+| Content-Length: 173
+| 
+| v=0
+| o=aria 1 1 IN IP4 192.0.2.10
+| s=-
+| c=IN IP4 192.0.2.10
+| t=0 0
+| m=audio 32000 RTP/AVP 111 101
+| a=rtpmap:111 opus/48000/2
+| a=rtpmap:101 telephone-event/8000
+| a=sendrecv
+=== recv tls 127.0.0.1:15061
+=== command refer call=1 target=sip:2003@127.0.0.1
+@0ms send tls 127.0.0.1:15061
+| REFER sips:asterisk@127.0.0.1:15061;transport=TLS SIP/2.0
+| Via: SIP/2.0/TLS 192.0.2.10:5071;branch=z9hG4bK3aab9b5be6781e685e35eafa;rport
+| Max-Forwards: 70
+| From: <sips:1099-f222a20b2192@172.18.0.1;ob>;tag=1a4bf16f50f76c03
+| To: <sip:2001@172.18.0.2>;tag=fc5417cb-5dd5-4417-96c2-310ff882ac77
+| Call-ID: b715fe7c-cbb8-4f37-9f1f-462a6cc2ba97
+| CSeq: 1 REFER
+| Contact: <sips:1099-f222a20b2192@192.0.2.10:5071;ob>
+| User-Agent: Regular/test
+| Refer-To: <sip:2003@127.0.0.1>
+| Referred-By: <sips:1099@127.0.0.1>
+| Content-Length: 0
+| 
+=== recv tls 127.0.0.1:15061
+event ReferAccepted { call: CallId(1) }
+=== recv tls 127.0.0.1:15061
+@0ms send tls 127.0.0.1:15061
+| SIP/2.0 200 OK
+| Via: SIP/2.0/TLS 127.0.0.1:15061;rport;branch=z9hG4bKPj201c097b-2873-4621-9334-e8c64acc6774;alias
+| From: <sip:2001@172.18.0.2>;tag=fc5417cb-5dd5-4417-96c2-310ff882ac77
+| To: <sips:1099-f222a20b2192@172.18.0.1;ob>;tag=1a4bf16f50f76c03
+| Call-ID: b715fe7c-cbb8-4f37-9f1f-462a6cc2ba97
+| CSeq: 22231 NOTIFY
+| Server: Regular/test
+| Content-Length: 0
+| 
+event ReferProgress { call: CallId(1), status: 100 }
+=== recv tls 127.0.0.1:15061
+@0ms send tls 127.0.0.1:15061
+| SIP/2.0 200 OK
+| Via: SIP/2.0/TLS 127.0.0.1:15061;rport;branch=z9hG4bKPj6dd7212b-93ad-4923-a677-a7d8fac5090b;alias
+| From: <sip:2001@172.18.0.2>;tag=fc5417cb-5dd5-4417-96c2-310ff882ac77
+| To: <sips:1099-f222a20b2192@172.18.0.1;ob>;tag=1a4bf16f50f76c03
+| Call-ID: b715fe7c-cbb8-4f37-9f1f-462a6cc2ba97
+| CSeq: 22232 NOTIFY
+| Server: Regular/test
+| Content-Length: 0
+| 
+event ReferProgress { call: CallId(1), status: 200 }
+@0ms send tls 127.0.0.1:15061
+| BYE sips:asterisk@127.0.0.1:15061;transport=TLS SIP/2.0
+| Via: SIP/2.0/TLS 192.0.2.10:5071;branch=z9hG4bKfbe89c6dd36e4296d7126586;rport
+| Max-Forwards: 70
+| From: <sips:1099-f222a20b2192@172.18.0.1;ob>;tag=1a4bf16f50f76c03
+| To: <sip:2001@172.18.0.2>;tag=fc5417cb-5dd5-4417-96c2-310ff882ac77
+| Call-ID: b715fe7c-cbb8-4f37-9f1f-462a6cc2ba97
+| CSeq: 2 BYE
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+=== recv tls 127.0.0.1:15061
+event Ended { call: CallId(1), reason: Transferred }

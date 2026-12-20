@@ -1,0 +1,41 @@
+=== account user=1099 registrar=sip:beckon.ariaroute.com next_hop=203.0.113.5:5060 transport=tcp pbx=aria
+@0ms send tcp 203.0.113.5:5060
+| REGISTER sip:beckon.ariaroute.com SIP/2.0
+| Via: SIP/2.0/TCP 192.0.2.10:5070;branch=z9hG4bKc2752e50fd7dc126f756cc8e;rport
+| Max-Forwards: 70
+| From: <sip:1099@beckon.ariaroute.com>;tag=0eff4ecb23082c1b
+| To: <sip:1099@beckon.ariaroute.com>
+| Call-ID: cde46f4b8147c314b107e8d778e9bc3a
+| CSeq: 1 REGISTER
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=tcp;ob>;+sip.instance="<urn:uuid:5922329e-0c5c-4306-ab0f-9d60da4ae148>";reg-id=1
+| Expires: 600
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer, outbound
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+=== recv tcp 203.0.113.5:5060
+event Registered { account: AccountId(1), expires: 300 }
+=== recv tcp 203.0.113.5:5060
+@0ms send tcp 203.0.113.5:5060
+| SIP/2.0 100 Trying
+| Via: SIP/2.0/TCP 203.0.113.5:5060;branch=z9hG4bK-flow-1;rport
+| From: <sip:+13035550142@beckon.ariaroute.com>;tag=flow-1
+| To: <sip:1099@beckon.ariaroute.com>
+| Call-ID: flow-call-1@203.0.113.5
+| CSeq: 1 INVITE
+| Server: Regular/test
+| Content-Length: 0
+| 
+event Incoming { call: CallId(1), account: AccountId(1), info: InviteInfo { sip_call_id: "flow-call-1@203.0.113.5", from_uri: "sip:+13035550142@beckon.ariaroute.com", from_display: None, to_uri: "sip:1099@beckon.ariaroute.com", request_user: "1099-f222a20b2192", diversion: None, history_info: [], flow: FlowHeaders { aria_call_id: None, vars: {"also_ok": "fine", "ok": "yes"}, caller_lookup: None, truncated: false }, sdp: "v=0\r\no=aria 1 1 IN IP4 203.0.113.5\r\ns=Aria\r\nc=IN IP4 203.0.113.5\r\nt=0 0\r\nm=audio 10301 RTP/AVP 0 101\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:101 telephone-event/8000\r\na=sendrecv\r\n" } }
+=== command reject call=1 code=486
+@0ms send tcp 203.0.113.5:5060
+| SIP/2.0 486 Busy Here
+| Via: SIP/2.0/TCP 203.0.113.5:5060;branch=z9hG4bK-flow-1;rport
+| From: <sip:+13035550142@beckon.ariaroute.com>;tag=flow-1
+| To: <sip:1099@beckon.ariaroute.com>;tag=f92f4cf1dfc723b4
+| Call-ID: flow-call-1@203.0.113.5
+| CSeq: 1 INVITE
+| Server: Regular/test
+| Content-Length: 0
+| 

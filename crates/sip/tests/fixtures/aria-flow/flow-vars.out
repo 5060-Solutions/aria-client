@@ -1,0 +1,64 @@
+=== account user=1099 registrar=sip:beckon.ariaroute.com next_hop=203.0.113.5:5060 transport=tcp pbx=aria
+@0ms send tcp 203.0.113.5:5060
+| REGISTER sip:beckon.ariaroute.com SIP/2.0
+| Via: SIP/2.0/TCP 192.0.2.10:5070;branch=z9hG4bKc2752e50fd7dc126f756cc8e;rport
+| Max-Forwards: 70
+| From: <sip:1099@beckon.ariaroute.com>;tag=0eff4ecb23082c1b
+| To: <sip:1099@beckon.ariaroute.com>
+| Call-ID: cde46f4b8147c314b107e8d778e9bc3a
+| CSeq: 1 REGISTER
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=tcp;ob>;+sip.instance="<urn:uuid:5922329e-0c5c-4306-ab0f-9d60da4ae148>";reg-id=1
+| Expires: 600
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer, outbound
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+=== recv tcp 203.0.113.5:5060
+event Registered { account: AccountId(1), expires: 300 }
+=== recv tcp 203.0.113.5:5060
+@0ms send tcp 203.0.113.5:5060
+| SIP/2.0 100 Trying
+| Via: SIP/2.0/TCP 203.0.113.5:5060;branch=z9hG4bK-flow-1;rport
+| From: <sip:+13035550142@beckon.ariaroute.com>;tag=flow-1
+| To: <sip:1099@beckon.ariaroute.com>
+| Call-ID: flow-call-1@203.0.113.5
+| CSeq: 1 INVITE
+| Server: Regular/test
+| Content-Length: 0
+| 
+event Incoming { call: CallId(1), account: AccountId(1), info: InviteInfo { sip_call_id: "flow-call-1@203.0.113.5", from_uri: "sip:+13035550142@beckon.ariaroute.com", from_display: None, to_uri: "sip:1099@beckon.ariaroute.com", request_user: "1099-f222a20b2192", diversion: Some("sip:+13035550100@beckon.ariaroute.com"), history_info: ["sip:+13035550100@beckon.ariaroute.com", "sip:1099@beckon.ariaroute.com;cause=480"], flow: FlowHeaders { aria_call_id: Some("0b8f3a52-7c1e-4d7a-9a51-3f7f2a6c9e10"), vars: {"a": "1", "b": "two words"}, caller_lookup: Some(Object {"name": String("Sarah")}), truncated: true }, sdp: "v=0\r\no=aria 1 1 IN IP4 203.0.113.5\r\ns=Aria\r\nc=IN IP4 203.0.113.5\r\nt=0 0\r\nm=audio 10301 RTP/AVP 0 101\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:101 telephone-event/8000\r\na=sendrecv\r\n" } }
+=== command reject call=1 code=486
+@0ms send tcp 203.0.113.5:5060
+| SIP/2.0 486 Busy Here
+| Via: SIP/2.0/TCP 203.0.113.5:5060;branch=z9hG4bK-flow-1;rport
+| From: <sip:+13035550142@beckon.ariaroute.com>;tag=flow-1
+| To: <sip:1099@beckon.ariaroute.com>;tag=f92f4cf1dfc723b4
+| Call-ID: flow-call-1@203.0.113.5
+| CSeq: 1 INVITE
+| Server: Regular/test
+| Content-Length: 0
+| 
+=== recv tcp 203.0.113.5:5060
+@0ms send tcp 203.0.113.5:5060
+| SIP/2.0 100 Trying
+| Via: SIP/2.0/TCP 203.0.113.5:5060;branch=z9hG4bK-flow-2;rport
+| From: <sip:+13035550142@beckon.ariaroute.com>;tag=flow-2
+| To: <sip:1099@beckon.ariaroute.com>
+| Call-ID: flow-call-2@203.0.113.5
+| CSeq: 1 INVITE
+| Server: Regular/test
+| Content-Length: 0
+| 
+event Incoming { call: CallId(2), account: AccountId(1), info: InviteInfo { sip_call_id: "flow-call-2@203.0.113.5", from_uri: "sip:+13035550142@beckon.ariaroute.com", from_display: None, to_uri: "sip:1099@beckon.ariaroute.com", request_user: "1099-f222a20b2192", diversion: None, history_info: [], flow: FlowHeaders { aria_call_id: Some("0b8f3a52-7c1e-4d7a-9a51-3f7f2a6c9e11"), vars: {"v0": "value0", "v1": "value1", "v10": "value10", "v11": "value11", "v12": "value12", "v13": "value13", "v14": "value14", "v15": "value15", "v16": "value16", "v17": "value17", "v18": "value18", "v19": "value19", "v2": "value2", "v20": "value20", "v21": "value21", "v22": "value22", "v23": "value23", "v24": "value24", "v25": "value25", "v26": "value26", "v27": "value27", "v28": "value28", "v29": "value29", "v3": "value3", "v30": "value30", "v31": "value31", "v32": "value32", "v33": "value33", "v34": "value34", "v35": "value35", "v36": "value36", "v37": "value37", "v38": "value38", "v39": "value39", "v4": "value4", "v40": "value40", "v41": "value41", "v42": "value42", "v43": "value43", "v44": "value44", "v45": "value45", "v46": "value46", "v47": "value47", "v48": "value48", "v49": "value49", "v5": "value5", "v50": "value50", "v51": "value51", "v52": "value52", "v53": "value53", "v54": "value54", "v55": "value55", "v56": "value56", "v57": "value57", "v58": "value58", "v59": "value59", "v6": "value6", "v60": "value60", "v61": "value61", "v62": "value62", "v63": "value63", "v7": "value7", "v8": "value8", "v9": "value9"}, caller_lookup: None, truncated: true }, sdp: "v=0\r\no=aria 1 1 IN IP4 203.0.113.5\r\ns=Aria\r\nc=IN IP4 203.0.113.5\r\nt=0 0\r\nm=audio 10302 RTP/AVP 0 101\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:101 telephone-event/8000\r\na=sendrecv\r\n" } }
+=== command reject call=2 code=486
+@0ms send tcp 203.0.113.5:5060
+| SIP/2.0 486 Busy Here
+| Via: SIP/2.0/TCP 203.0.113.5:5060;branch=z9hG4bK-flow-2;rport
+| From: <sip:+13035550142@beckon.ariaroute.com>;tag=flow-2
+| To: <sip:1099@beckon.ariaroute.com>;tag=9e3af7368f286db7
+| Call-ID: flow-call-2@203.0.113.5
+| CSeq: 1 INVITE
+| Server: Regular/test
+| Content-Length: 0
+| 

@@ -1,0 +1,29 @@
+[package]
+name = "aria-media"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "SIP SDP/SDES-SRTP negotiation, RTP media pump, echo cancellation, VAD, DTMF, and jitter playout for Aria voice clients."
+
+[features]
+default = ["engine"]
+# Live RTP/SRTP media path backed by rtp-engine.
+engine = ["dep:rtp-engine", "rtp-engine/stream"]
+
+[dependencies]
+base64.workspace = true
+getrandom.workspace = true
+num-traits.workspace = true
+rtp-engine = { workspace = true, optional = true }
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+num-traits.workspace = true
+proptest.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

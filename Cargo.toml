@@ -1,0 +1,89 @@
+[workspace]
+resolver = "3"
+members = [".", "crates/*"]
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/5060-Solutions/aria-client"
+version = "0.1.0"
+
+[workspace.dependencies]
+aria-media = { path = "crates/media", version = "0.1.0" }
+aria-sip = { path = "crates/sip", version = "0.1.0" }
+aria-sip-core = { version = "0.1.0", git = "https://github.com/5060-Solutions/aria-sip-core.git", rev = "537efbebfc57b53a81786a4b3b2bc5cb9c4cdc5f" }
+rtp-engine = { version = "0.1.0", git = "https://github.com/5060-Solutions/rtp-engine.git", rev = "da8aa2843dd443eaeff52d96077f5655640fd9ee", default-features = false, features = ["g711", "opus", "srtp", "audio-proc"] }
+
+base64 = "0.23.1"
+bytes = "1.12.1"
+form_urlencoded = "1.2.2"
+getrandom = "0.4.3"
+hex = "0.4.3"
+if-addrs = "0.15.0"
+md-5 = "0.11.0"
+num-traits = "0.2.19"
+proptest = "1.12.0"
+rcgen = { version = "0.14.10", default-features = false, features = ["aws_lc_rs", "pem"] }
+rustls = { version = "0.23.46", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.11.1"
+thiserror = "2.0.21"
+tokio = { version = "1.53.3", features = ["macros", "rt-multi-thread", "sync", "time", "net"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["aws_lc_rs", "tls12"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+webpki-roots = "1.0.9"
+
+[patch.crates-io]
+webrtc-audio-processing-sys = { git = "https://github.com/5060-Solutions/webrtc-audio-processing.git", rev = "b3a2d7ecd59a7004da2b4ea9fa7790b47ed554be" }
+
+[package]
+name = "aria-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Exportable Aria SIP & SRTP voice client core for desktop softphones, mobile native bridges, staff apps, and headless voice clients."
+
+[dependencies]
+aria-media.workspace = true
+aria-sip.workspace = true
+if-addrs.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+aria-sip = { path = "crates/sip", features = ["testing"] }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "test-util"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+dbg_macro = "deny"
+todo = "deny"
+print_stdout = "deny"
+print_stderr = "deny"
+
+[lints]
+workspace = true
+
+[profile.dev.package.aria-media]
+opt-level = 3
+
+[profile.dev.package.rtp-engine]
+opt-level = 3
+
+[profile.dev.package.audiopus_sys]
+opt-level = 3

@@ -1,0 +1,37 @@
+[package]
+name = "aria-sip"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Sans-IO SIP user agent and tokio UDP/TCP/TLS transport runtime for Aria voice clients."
+
+[features]
+# Virtual-clock test harness over the sans-IO SIP stack.
+testing = []
+
+[dependencies]
+aria-sip-core.workspace = true
+base64.workspace = true
+bytes.workspace = true
+form_urlencoded.workspace = true
+rustls.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["io-util"] }
+tokio-rustls.workspace = true
+tracing.workspace = true
+webpki-roots.workspace = true
+
+[dev-dependencies]
+aria-sip = { path = ".", features = ["testing"] }
+hex.workspace = true
+md-5.workspace = true
+proptest.workspace = true
+rcgen.workspace = true
+tokio = { workspace = true, features = ["test-util", "io-util"] }
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

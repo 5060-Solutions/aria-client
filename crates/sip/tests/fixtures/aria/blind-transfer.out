@@ -1,0 +1,109 @@
+=== account user=1099 registrar=sip:beckon.ariaroute.com next_hop=203.0.113.5:5060 transport=tcp pbx=aria
+@0ms send tcp 203.0.113.5:5060
+| REGISTER sip:beckon.ariaroute.com SIP/2.0
+| Via: SIP/2.0/TCP 192.0.2.10:5070;branch=z9hG4bKc2752e50fd7dc126f756cc8e;rport
+| Max-Forwards: 70
+| From: <sip:1099@beckon.ariaroute.com>;tag=0eff4ecb23082c1b
+| To: <sip:1099@beckon.ariaroute.com>
+| Call-ID: cde46f4b8147c314b107e8d778e9bc3a
+| CSeq: 1 REGISTER
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=tcp;ob>;+sip.instance="<urn:uuid:5922329e-0c5c-4306-ab0f-9d60da4ae148>";reg-id=1
+| Expires: 600
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer, outbound
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+=== recv tcp 203.0.113.5:5060
+event Registered { account: AccountId(1), expires: 300 }
+=== recv tcp 203.0.113.5:5060
+@0ms send tcp 203.0.113.5:5060
+| SIP/2.0 100 Trying
+| Via: SIP/2.0/TCP 203.0.113.5:5060;branch=z9hG4bK-aria-b1;rport
+| From: <sip:+13035550142@beckon.ariaroute.com>;tag=aria-b
+| To: <sip:1099@beckon.ariaroute.com>
+| Call-ID: 0b8f3a52-7c1e-4d7a-9a51-3f7f2a6c9e10
+| CSeq: 1 INVITE
+| Server: Regular/test
+| Content-Length: 0
+| 
+event Incoming { call: CallId(1), account: AccountId(1), info: InviteInfo { sip_call_id: "0b8f3a52-7c1e-4d7a-9a51-3f7f2a6c9e10", from_uri: "sip:+13035550142@beckon.ariaroute.com", from_display: None, to_uri: "sip:1099@beckon.ariaroute.com", request_user: "1099-f222a20b2192", diversion: None, history_info: [], flow: FlowHeaders { aria_call_id: None, vars: {}, caller_lookup: None, truncated: false }, sdp: "v=0\r\no=aria 1 1 IN IP4 203.0.113.5\r\ns=Aria\r\nc=IN IP4 203.0.113.5\r\nt=0 0\r\nm=audio 10242 RTP/AVP 0 101\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:101 telephone-event/8000\r\na=sendrecv\r\n" } }
+=== command answer call=1
+@0ms send tcp 203.0.113.5:5060
+| SIP/2.0 200 OK
+| Via: SIP/2.0/TCP 203.0.113.5:5060;branch=z9hG4bK-aria-b1;rport
+| From: <sip:+13035550142@beckon.ariaroute.com>;tag=aria-b
+| To: <sip:1099@beckon.ariaroute.com>;tag=f92f4cf1dfc723b4
+| Call-ID: 0b8f3a52-7c1e-4d7a-9a51-3f7f2a6c9e10
+| CSeq: 1 INVITE
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=tcp;ob>
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer
+| Server: Regular/test
+| Content-Type: application/sdp
+| Content-Length: 173
+| 
+| v=0
+| o=aria 1 1 IN IP4 192.0.2.10
+| s=-
+| c=IN IP4 192.0.2.10
+| t=0 0
+| m=audio 32000 RTP/AVP 111 101
+| a=rtpmap:111 opus/48000/2
+| a=rtpmap:101 telephone-event/8000
+| a=sendrecv
+=== recv tcp 203.0.113.5:5060
+=== command refer call=1 target=sip:205@beckon.ariaroute.com
+@0ms send tcp 203.0.113.5:5060
+| REFER sip:aria@203.0.113.5:5060 SIP/2.0
+| Via: SIP/2.0/TCP 192.0.2.10:5070;branch=z9hG4bK9e3af7368f286db7641efd0c;rport
+| Max-Forwards: 70
+| From: <sip:1099@beckon.ariaroute.com>;tag=f92f4cf1dfc723b4
+| To: <sip:+13035550142@beckon.ariaroute.com>;tag=aria-b
+| Call-ID: 0b8f3a52-7c1e-4d7a-9a51-3f7f2a6c9e10
+| CSeq: 1 REFER
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=tcp;ob>
+| User-Agent: Regular/test
+| Refer-To: <sip:205@beckon.ariaroute.com>
+| Referred-By: <sip:1099@beckon.ariaroute.com>
+| Content-Length: 0
+| 
+=== recv tcp 203.0.113.5:5060
+event ReferAccepted { call: CallId(1) }
+=== recv tcp 203.0.113.5:5060
+@0ms send tcp 203.0.113.5:5060
+| SIP/2.0 200 OK
+| Via: SIP/2.0/TCP 203.0.113.5:5060;branch=z9hG4bK-aria-b3;rport
+| From: <sip:+13035550142@beckon.ariaroute.com>;tag=aria-b
+| To: <sip:1099@beckon.ariaroute.com>;tag=f92f4cf1dfc723b4
+| Call-ID: 0b8f3a52-7c1e-4d7a-9a51-3f7f2a6c9e10
+| CSeq: 2 NOTIFY
+| Server: Regular/test
+| Content-Length: 0
+| 
+event ReferProgress { call: CallId(1), status: 180 }
+=== recv tcp 203.0.113.5:5060
+@0ms send tcp 203.0.113.5:5060
+| SIP/2.0 200 OK
+| Via: SIP/2.0/TCP 203.0.113.5:5060;branch=z9hG4bK-aria-b4;rport
+| From: <sip:+13035550142@beckon.ariaroute.com>;tag=aria-b
+| To: <sip:1099@beckon.ariaroute.com>;tag=f92f4cf1dfc723b4
+| Call-ID: 0b8f3a52-7c1e-4d7a-9a51-3f7f2a6c9e10
+| CSeq: 3 NOTIFY
+| Server: Regular/test
+| Content-Length: 0
+| 
+event ReferProgress { call: CallId(1), status: 200 }
+@0ms send tcp 203.0.113.5:5060
+| BYE sip:aria@203.0.113.5:5060 SIP/2.0
+| Via: SIP/2.0/TCP 192.0.2.10:5070;branch=z9hG4bK1a4bf16f50f76c03a031f733;rport
+| Max-Forwards: 70
+| From: <sip:1099@beckon.ariaroute.com>;tag=f92f4cf1dfc723b4
+| To: <sip:+13035550142@beckon.ariaroute.com>;tag=aria-b
+| Call-ID: 0b8f3a52-7c1e-4d7a-9a51-3f7f2a6c9e10
+| CSeq: 2 BYE
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+=== recv tcp 203.0.113.5:5060
+event Ended { call: CallId(1), reason: Transferred }

@@ -1,0 +1,124 @@
+=== account user=1099 registrar=sip:10.0.0.2 next_hop=203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| REGISTER sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKc2752e50fd7dc126f756cc8e;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=0eff4ecb23082c1b
+| To: <sip:1099@10.0.0.2>
+| Call-ID: cde46f4b8147c314b107e8d778e9bc3a
+| CSeq: 1 REGISTER
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>;+sip.instance="<urn:uuid:5922329e-0c5c-4306-ab0f-9d60da4ae148>";reg-id=1
+| Expires: 600
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer, outbound
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+=== recv udp 203.0.113.5:5060
+event Registered { account: AccountId(1), expires: 600 }
+=== command invite target=sip:1001@10.0.0.2
+event Dialing { call: CallId(1), account: AccountId(1) }
+@0ms send udp 203.0.113.5:5060
+| INVITE sip:1001@10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK1a4bf16f50f76c03a031f733;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=f92f4cf1dfc723b4
+| To: <sip:1001@10.0.0.2>
+| Call-ID: 9e3af7368f286db7641efd0c3f32f327
+| CSeq: 1 INVITE
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer
+| User-Agent: Regular/test
+| Content-Type: application/sdp
+| Content-Length: 173
+| 
+| v=0
+| o=aria 1 1 IN IP4 192.0.2.10
+| s=-
+| c=IN IP4 192.0.2.10
+| t=0 0
+| m=audio 32000 RTP/AVP 111 101
+| a=rtpmap:111 opus/48000/2
+| a=rtpmap:101 telephone-event/8000
+| a=sendrecv
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| ACK sip:1001@10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK1a4bf16f50f76c03a031f733;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=f92f4cf1dfc723b4
+| To: <sip:1001@10.0.0.2>;tag=Fs407
+| Call-ID: 9e3af7368f286db7641efd0c3f32f327
+| CSeq: 1 ACK
+| Content-Length: 0
+| 
+@0ms send udp 203.0.113.5:5060
+| INVITE sip:1001@10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKfbe89c6dd36e4296d7126586;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=f92f4cf1dfc723b4
+| To: <sip:1001@10.0.0.2>
+| Call-ID: 9e3af7368f286db7641efd0c3f32f327
+| CSeq: 2 INVITE
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer
+| User-Agent: Regular/test
+| Proxy-Authorization: Digest username="1099", realm="10.0.0.2", nonce="7f1e2d3c-4d3f-11ef-9a8b-0242ac120002", uri="sip:1001@10.0.0.2", response="e3a699d26edab9a4bcf9a5e9803eb7a4", qop=auth, nc=00000001, cnonce="3aab9b5be6781e68"
+| Content-Type: application/sdp
+| Content-Length: 173
+| 
+| v=0
+| o=aria 1 1 IN IP4 192.0.2.10
+| s=-
+| c=IN IP4 192.0.2.10
+| t=0 0
+| m=audio 32000 RTP/AVP 111 101
+| a=rtpmap:111 opus/48000/2
+| a=rtpmap:101 telephone-event/8000
+| a=sendrecv
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| ACK sip:1001@203.0.113.5:5060;transport=udp SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK7d6d4c6f6924dcd75666dc1f;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=f92f4cf1dfc723b4
+| To: <sip:1001@10.0.0.2>;tag=Fs1001
+| Call-ID: 9e3af7368f286db7641efd0c3f32f327
+| CSeq: 2 ACK
+| Route: <sip:203.0.113.5;lr>
+| Content-Length: 0
+| 
+event Answered { call: CallId(1), sdp: "v=0\r\no=FreeSWITCH 1 2 IN IP4 203.0.113.5\r\ns=FreeSWITCH\r\nc=IN IP4 203.0.113.5\r\nt=0 0\r\nm=audio 16390 RTP/AVP 0 101\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:101 telephone-event/8000\r\n" }
+=== command dtmf call=1 digit=7
+@0ms send udp 203.0.113.5:5060
+| INFO sip:1001@203.0.113.5:5060;transport=udp SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKfecedb59326c80a79e10e8a7;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=f92f4cf1dfc723b4
+| To: <sip:1001@10.0.0.2>;tag=Fs1001
+| Call-ID: 9e3af7368f286db7641efd0c3f32f327
+| CSeq: 3 INFO
+| Route: <sip:203.0.113.5;lr>
+| User-Agent: Regular/test
+| Content-Type: application/dtmf-relay
+| Content-Length: 24
+| 
+| Signal=7
+| Duration=160
+=== command hangup call=1
+@0ms send udp 203.0.113.5:5060
+| BYE sip:1001@203.0.113.5:5060;transport=udp SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKa364df9a30cce17386080adb;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=f92f4cf1dfc723b4
+| To: <sip:1001@10.0.0.2>;tag=Fs1001
+| Call-ID: 9e3af7368f286db7641efd0c3f32f327
+| CSeq: 4 BYE
+| Route: <sip:203.0.113.5;lr>
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+=== recv udp 203.0.113.5:5060
+event Ended { call: CallId(1), reason: LocalHangup }

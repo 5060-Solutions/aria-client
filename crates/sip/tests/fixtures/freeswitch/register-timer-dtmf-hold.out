@@ -1,0 +1,260 @@
+=== account user=1099 registrar=sip:10.0.0.2 next_hop=203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| REGISTER sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKc2752e50fd7dc126f756cc8e;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=0eff4ecb23082c1b
+| To: <sip:1099@10.0.0.2>
+| Call-ID: cde46f4b8147c314b107e8d778e9bc3a
+| CSeq: 1 REGISTER
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>;+sip.instance="<urn:uuid:5922329e-0c5c-4306-ab0f-9d60da4ae148>";reg-id=1
+| Expires: 600
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer, outbound
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| REGISTER sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKf92f4cf1dfc723b4dc327641;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=0eff4ecb23082c1b
+| To: <sip:1099@10.0.0.2>
+| Call-ID: cde46f4b8147c314b107e8d778e9bc3a
+| CSeq: 2 REGISTER
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>;+sip.instance="<urn:uuid:5922329e-0c5c-4306-ab0f-9d60da4ae148>";reg-id=1
+| Expires: 600
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer, outbound
+| User-Agent: Regular/test
+| Authorization: Digest username="1099", realm="10.0.0.2", nonce="2b6e1a5c-4d3f-11ef-9a8b-0242ac120002", uri="sip:10.0.0.2", response="0d37b4989e6dec02e098e4dac5b271c3", qop=auth, nc=00000001, cnonce="9e3af7368f286db7"
+| Content-Length: 0
+| 
+=== recv udp 203.0.113.5:5060
+event Registered { account: AccountId(1), expires: 600 }
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| SIP/2.0 100 Trying
+| Via: SIP/2.0/UDP 203.0.113.5:5060;rport;branch=z9hG4bKS7m4cU9a2X
+| From: "Ana" <sip:+14155550111@10.0.0.2>;tag=3Qe1tH8cNpr4K
+| To: <sip:1099@10.0.0.2>
+| Call-ID: 8a7b6c5d-4e3f-2a1b-0c9d-8e7f6a5b4c3d
+| CSeq: 105811283 INVITE
+| Server: Regular/test
+| Content-Length: 0
+| 
+event Incoming { call: CallId(1), account: AccountId(1), info: InviteInfo { sip_call_id: "8a7b6c5d-4e3f-2a1b-0c9d-8e7f6a5b4c3d", from_uri: "sip:+14155550111@10.0.0.2", from_display: Some("Ana"), to_uri: "sip:1099@10.0.0.2", request_user: "1099-f222a20b2192", diversion: None, history_info: [], flow: FlowHeaders { aria_call_id: None, vars: {}, caller_lookup: None, truncated: false }, sdp: "v=0\r\no=FreeSWITCH 1729890000 1729890001 IN IP4 203.0.113.5\r\ns=FreeSWITCH\r\nc=IN IP4 203.0.113.5\r\nt=0 0\r\nm=audio 16384 RTP/AVP 102 0 8 101\r\na=rtpmap:102 opus/48000/2\r\na=fmtp:102 useinbandfec=1; maxplaybackrate=16000\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:8 PCMA/8000\r\na=rtpmap:101 telephone-event/8000\r\na=fmtp:101 0-16\r\na=ptime:20\r\na=rtcp:16385 IN IP4 203.0.113.5\r\n" } }
+=== command answer call=1
+@0ms send udp 203.0.113.5:5060
+| SIP/2.0 200 OK
+| Via: SIP/2.0/UDP 203.0.113.5:5060;rport;branch=z9hG4bKS7m4cU9a2X
+| From: "Ana" <sip:+14155550111@10.0.0.2>;tag=3Qe1tH8cNpr4K
+| To: <sip:1099@10.0.0.2>;tag=1a4bf16f50f76c03
+| Call-ID: 8a7b6c5d-4e3f-2a1b-0c9d-8e7f6a5b4c3d
+| CSeq: 105811283 INVITE
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer
+| Session-Expires: 120;refresher=uac
+| Require: timer
+| Server: Regular/test
+| Content-Type: application/sdp
+| Content-Length: 173
+| 
+| v=0
+| o=aria 1 1 IN IP4 192.0.2.10
+| s=-
+| c=IN IP4 192.0.2.10
+| t=0 0
+| m=audio 32000 RTP/AVP 111 101
+| a=rtpmap:111 opus/48000/2
+| a=rtpmap:101 telephone-event/8000
+| a=sendrecv
+=== recv udp 203.0.113.5:5060
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| SIP/2.0 200 OK
+| Via: SIP/2.0/UDP 203.0.113.5:5060;rport;branch=z9hG4bKinfo1
+| From: "Ana" <sip:+14155550111@10.0.0.2>;tag=3Qe1tH8cNpr4K
+| To: <sip:1099@10.0.0.2>;tag=1a4bf16f50f76c03
+| Call-ID: 8a7b6c5d-4e3f-2a1b-0c9d-8e7f6a5b4c3d
+| CSeq: 105811284 INFO
+| Server: Regular/test
+| Content-Length: 0
+| 
+event Dtmf { call: CallId(1), digit: '0' }
+=== recv udp 203.0.113.5:5060
+event ReInvite { call: CallId(1), sdp: "v=0\r\no=FreeSWITCH 1729890000 1729890002 IN IP4 203.0.113.5\r\ns=FreeSWITCH\r\nc=IN IP4 203.0.113.5\r\nt=0 0\r\nm=audio 16384 RTP/AVP 102 101\r\na=rtpmap:102 opus/48000/2\r\na=rtpmap:101 telephone-event/8000\r\na=sendonly\r\n" }
+=== command answer call=1 sdp=HOLD
+@0ms send udp 203.0.113.5:5060
+| SIP/2.0 200 OK
+| Via: SIP/2.0/UDP 203.0.113.5:5060;rport;branch=z9hG4bKhold1
+| From: "Ana" <sip:+14155550111@10.0.0.2>;tag=3Qe1tH8cNpr4K
+| To: <sip:1099@10.0.0.2>;tag=1a4bf16f50f76c03
+| Call-ID: 8a7b6c5d-4e3f-2a1b-0c9d-8e7f6a5b4c3d
+| CSeq: 105811285 INVITE
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer
+| Session-Expires: 120;refresher=uac
+| Server: Regular/test
+| Content-Type: application/sdp
+| Content-Length: 173
+| 
+| v=0
+| o=aria 1 1 IN IP4 192.0.2.10
+| s=-
+| c=IN IP4 192.0.2.10
+| t=0 0
+| m=audio 32000 RTP/AVP 111 101
+| a=rtpmap:111 opus/48000/2
+| a=rtpmap:101 telephone-event/8000
+| a=sendonly
+=== recv udp 203.0.113.5:5060
+=== advance 89000
+@30000ms send udp 203.0.113.5:5060
+| OPTIONS sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK3aab9b5be6781e685e35eafa;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=fbe89c6dd36e4296
+| To: <sip:10.0.0.2>
+| Call-ID: 7d6d4c6f6924dcd75666dc1f431610a2
+| CSeq: 1 OPTIONS
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+@30500ms send udp 203.0.113.5:5060
+| OPTIONS sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK3aab9b5be6781e685e35eafa;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=fbe89c6dd36e4296
+| To: <sip:10.0.0.2>
+| Call-ID: 7d6d4c6f6924dcd75666dc1f431610a2
+| CSeq: 1 OPTIONS
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+@31500ms send udp 203.0.113.5:5060
+| OPTIONS sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK3aab9b5be6781e685e35eafa;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=fbe89c6dd36e4296
+| To: <sip:10.0.0.2>
+| Call-ID: 7d6d4c6f6924dcd75666dc1f431610a2
+| CSeq: 1 OPTIONS
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+@33500ms send udp 203.0.113.5:5060
+| OPTIONS sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK3aab9b5be6781e685e35eafa;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=fbe89c6dd36e4296
+| To: <sip:10.0.0.2>
+| Call-ID: 7d6d4c6f6924dcd75666dc1f431610a2
+| CSeq: 1 OPTIONS
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+@37500ms send udp 203.0.113.5:5060
+| OPTIONS sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK3aab9b5be6781e685e35eafa;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=fbe89c6dd36e4296
+| To: <sip:10.0.0.2>
+| Call-ID: 7d6d4c6f6924dcd75666dc1f431610a2
+| CSeq: 1 OPTIONS
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+@41500ms send udp 203.0.113.5:5060
+| OPTIONS sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK3aab9b5be6781e685e35eafa;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=fbe89c6dd36e4296
+| To: <sip:10.0.0.2>
+| Call-ID: 7d6d4c6f6924dcd75666dc1f431610a2
+| CSeq: 1 OPTIONS
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+@45500ms send udp 203.0.113.5:5060
+| OPTIONS sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK3aab9b5be6781e685e35eafa;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=fbe89c6dd36e4296
+| To: <sip:10.0.0.2>
+| Call-ID: 7d6d4c6f6924dcd75666dc1f431610a2
+| CSeq: 1 OPTIONS
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+@49500ms send udp 203.0.113.5:5060
+| OPTIONS sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK3aab9b5be6781e685e35eafa;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=fbe89c6dd36e4296
+| To: <sip:10.0.0.2>
+| Call-ID: 7d6d4c6f6924dcd75666dc1f431610a2
+| CSeq: 1 OPTIONS
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+@53500ms send udp 203.0.113.5:5060
+| OPTIONS sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK3aab9b5be6781e685e35eafa;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=fbe89c6dd36e4296
+| To: <sip:10.0.0.2>
+| Call-ID: 7d6d4c6f6924dcd75666dc1f431610a2
+| CSeq: 1 OPTIONS
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+@57500ms send udp 203.0.113.5:5060
+| OPTIONS sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK3aab9b5be6781e685e35eafa;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=fbe89c6dd36e4296
+| To: <sip:10.0.0.2>
+| Call-ID: 7d6d4c6f6924dcd75666dc1f431610a2
+| CSeq: 1 OPTIONS
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+@61500ms send udp 203.0.113.5:5060
+| OPTIONS sip:10.0.0.2 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK3aab9b5be6781e685e35eafa;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=fbe89c6dd36e4296
+| To: <sip:10.0.0.2>
+| Call-ID: 7d6d4c6f6924dcd75666dc1f431610a2
+| CSeq: 1 OPTIONS
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+@88000ms send udp 203.0.113.5:5060
+| BYE sip:mod_sofia@203.0.113.5:5060 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKfecedb59326c80a79e10e8a7;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=1a4bf16f50f76c03
+| To: "Ana" <sip:+14155550111@10.0.0.2>;tag=3Qe1tH8cNpr4K
+| Call-ID: 8a7b6c5d-4e3f-2a1b-0c9d-8e7f6a5b4c3d
+| CSeq: 1 BYE
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+event Ended { call: CallId(1), reason: SessionExpired }
+@88500ms send udp 203.0.113.5:5060
+| BYE sip:mod_sofia@203.0.113.5:5060 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKfecedb59326c80a79e10e8a7;rport
+| Max-Forwards: 70
+| From: <sip:1099@10.0.0.2>;tag=1a4bf16f50f76c03
+| To: "Ana" <sip:+14155550111@10.0.0.2>;tag=3Qe1tH8cNpr4K
+| Call-ID: 8a7b6c5d-4e3f-2a1b-0c9d-8e7f6a5b4c3d
+| CSeq: 1 BYE
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+=== recv udp 203.0.113.5:5060

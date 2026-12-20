@@ -1,0 +1,77 @@
+=== account user=1099 registrar=sip:pbx.example.com next_hop=203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| REGISTER sip:pbx.example.com SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKc2752e50fd7dc126f756cc8e;rport
+| Max-Forwards: 70
+| From: <sip:1099@pbx.example.com>;tag=0eff4ecb23082c1b
+| To: <sip:1099@pbx.example.com>
+| Call-ID: cde46f4b8147c314b107e8d778e9bc3a
+| CSeq: 1 REGISTER
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>;+sip.instance="<urn:uuid:5922329e-0c5c-4306-ab0f-9d60da4ae148>";reg-id=1
+| Expires: 600
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer, outbound
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+=== recv udp 203.0.113.5:5060
+event Registered { account: AccountId(1), expires: 600 }
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| SIP/2.0 200 OK
+| Via: SIP/2.0/UDP 203.0.113.5:5060;rport;branch=z9hG4bKPjqualify-1
+| From: <sip:1099@pbx.example.com>;tag=qualify-tag
+| To: <sip:1099-f222a20b2192@192.0.2.10>
+| Call-ID: qualify-7a1b2c3d
+| CSeq: 41730 OPTIONS
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Accept: application/sdp
+| Supported: replaces, timer
+| Server: Regular/test
+| Content-Length: 0
+| 
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| SIP/2.0 100 Trying
+| Via: SIP/2.0/UDP 203.0.113.5:5060;rport;branch=z9hG4bKPjcancel-1
+| From: <sip:+17205550123@pbx.example.com>;tag=caller-x
+| To: <sip:1099@pbx.example.com>
+| Call-ID: abandon-1@203.0.113.5
+| CSeq: 1 INVITE
+| Server: Regular/test
+| Content-Length: 0
+| 
+event Incoming { call: CallId(1), account: AccountId(1), info: InviteInfo { sip_call_id: "abandon-1@203.0.113.5", from_uri: "sip:+17205550123@pbx.example.com", from_display: None, to_uri: "sip:1099@pbx.example.com", request_user: "1099-f222a20b2192", diversion: None, history_info: [], flow: FlowHeaders { aria_call_id: None, vars: {}, caller_lookup: None, truncated: false }, sdp: "v=0\r\no=- 1 1 IN IP4 203.0.113.5\r\ns=Asterisk\r\nc=IN IP4 203.0.113.5\r\nt=0 0\r\nm=audio 18600 RTP/AVP 0\r\na=sendrecv\r\n" } }
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| SIP/2.0 200 OK
+| Via: SIP/2.0/UDP 203.0.113.5:5060;rport;branch=z9hG4bKPjcancel-1
+| From: <sip:+17205550123@pbx.example.com>;tag=caller-x
+| To: <sip:1099@pbx.example.com>
+| Call-ID: abandon-1@203.0.113.5
+| CSeq: 1 CANCEL
+| Server: Regular/test
+| Content-Length: 0
+| 
+@0ms send udp 203.0.113.5:5060
+| SIP/2.0 487 Request Terminated
+| Via: SIP/2.0/UDP 203.0.113.5:5060;rport;branch=z9hG4bKPjcancel-1
+| From: <sip:+17205550123@pbx.example.com>;tag=caller-x
+| To: <sip:1099@pbx.example.com>;tag=f92f4cf1dfc723b4
+| Call-ID: abandon-1@203.0.113.5
+| CSeq: 1 INVITE
+| Server: Regular/test
+| Content-Length: 0
+| 
+event Cancelled { call: CallId(1) }
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| SIP/2.0 404 Not Found
+| Via: SIP/2.0/UDP 203.0.113.5:5060;rport;branch=z9hG4bKPjnobody
+| From: <sip:+17205550123@pbx.example.com>;tag=caller-y
+| To: <sip:nobody@pbx.example.com>
+| Call-ID: nobody-1@203.0.113.5
+| CSeq: 1 INVITE
+| Server: Regular/test
+| Content-Length: 0
+| 

@@ -1,0 +1,206 @@
+=== account user=1099 registrar=sip:pbx.example.com next_hop=203.0.113.5:5060 expires=3600
+@0ms send udp 203.0.113.5:5060
+| REGISTER sip:pbx.example.com SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKc2752e50fd7dc126f756cc8e;rport
+| Max-Forwards: 70
+| From: <sip:1099@pbx.example.com>;tag=0eff4ecb23082c1b
+| To: <sip:1099@pbx.example.com>
+| Call-ID: cde46f4b8147c314b107e8d778e9bc3a
+| CSeq: 1 REGISTER
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>;+sip.instance="<urn:uuid:5922329e-0c5c-4306-ab0f-9d60da4ae148>";reg-id=1
+| Expires: 3600
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer, outbound
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| REGISTER sip:pbx.example.com SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKf92f4cf1dfc723b4dc327641;rport
+| Max-Forwards: 70
+| From: <sip:1099@pbx.example.com>;tag=0eff4ecb23082c1b
+| To: <sip:1099@pbx.example.com>
+| Call-ID: cde46f4b8147c314b107e8d778e9bc3a
+| CSeq: 2 REGISTER
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>;+sip.instance="<urn:uuid:5922329e-0c5c-4306-ab0f-9d60da4ae148>";reg-id=1
+| Expires: 3600
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer, outbound
+| User-Agent: Regular/test
+| Authorization: Digest username="1099", realm="asterisk", nonce="1729900000/8f2c0a1e6b3d4e5f", uri="sip:pbx.example.com", response="e46277b04a0c9592fc4c439395cfef82", algorithm=md5, qop=auth, nc=00000001, cnonce="9e3af7368f286db7", opaque="5d6c3f1e2a4b7c8d"
+| Content-Length: 0
+| 
+=== recv udp 203.0.113.5:5060
+event Registered { account: AccountId(1), expires: 3599 }
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| SIP/2.0 100 Trying
+| Via: SIP/2.0/UDP 203.0.113.5:5060;rport;branch=z9hG4bKPj6a1d0c55-2f43-4f0b-9d4e-1c7e2b3a4d5f
+| From: "Marco" <sip:+17205550199@pbx.example.com>;tag=4b9e2c7a-1f0d-4e3b-8a6c-5d2f1e0b9c8a
+| To: <sip:1099@pbx.example.com>
+| Call-ID: 3c0b2a19-8e7f-4d6c-b5a4-938271605f4e
+| CSeq: 9204 INVITE
+| Server: Regular/test
+| Content-Length: 0
+| 
+event Incoming { call: CallId(1), account: AccountId(1), info: InviteInfo { sip_call_id: "3c0b2a19-8e7f-4d6c-b5a4-938271605f4e", from_uri: "sip:+17205550199@pbx.example.com", from_display: Some("Marco"), to_uri: "sip:1099@pbx.example.com", request_user: "1099-f222a20b2192", diversion: None, history_info: [], flow: FlowHeaders { aria_call_id: None, vars: {}, caller_lookup: None, truncated: false }, sdp: "v=0\r\no=- 1856924352 1856924352 IN IP4 203.0.113.5\r\ns=Asterisk\r\nc=IN IP4 203.0.113.5\r\nt=0 0\r\nm=audio 18520 RTP/AVP 0 8 101\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:8 PCMA/8000\r\na=rtpmap:101 telephone-event/8000\r\na=fmtp:101 0-16\r\na=ptime:20\r\na=maxptime:150\r\na=sendrecv\r\n" } }
+=== command answer call=1
+@0ms send udp 203.0.113.5:5060
+| SIP/2.0 200 OK
+| Via: SIP/2.0/UDP 203.0.113.5:5060;rport;branch=z9hG4bKPj6a1d0c55-2f43-4f0b-9d4e-1c7e2b3a4d5f
+| From: "Marco" <sip:+17205550199@pbx.example.com>;tag=4b9e2c7a-1f0d-4e3b-8a6c-5d2f1e0b9c8a
+| To: <sip:1099@pbx.example.com>;tag=1a4bf16f50f76c03
+| Call-ID: 3c0b2a19-8e7f-4d6c-b5a4-938271605f4e
+| CSeq: 9204 INVITE
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer
+| Session-Expires: 1800;refresher=uac
+| Require: timer
+| Server: Regular/test
+| Content-Type: application/sdp
+| Content-Length: 173
+| 
+| v=0
+| o=aria 1 1 IN IP4 192.0.2.10
+| s=-
+| c=IN IP4 192.0.2.10
+| t=0 0
+| m=audio 32000 RTP/AVP 111 101
+| a=rtpmap:111 opus/48000/2
+| a=rtpmap:101 telephone-event/8000
+| a=sendrecv
+=== recv udp 203.0.113.5:5060
+=== command hold call=1 sdp=HOLD
+@0ms send udp 203.0.113.5:5060
+| INVITE sip:asterisk@203.0.113.5:5060 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK3aab9b5be6781e685e35eafa;rport
+| Max-Forwards: 70
+| From: <sip:1099@pbx.example.com>;tag=1a4bf16f50f76c03
+| To: "Marco" <sip:+17205550199@pbx.example.com>;tag=4b9e2c7a-1f0d-4e3b-8a6c-5d2f1e0b9c8a
+| Call-ID: 3c0b2a19-8e7f-4d6c-b5a4-938271605f4e
+| CSeq: 1 INVITE
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer
+| User-Agent: Regular/test
+| Session-Expires: 1800;refresher=uac
+| Content-Type: application/sdp
+| Content-Length: 173
+| 
+| v=0
+| o=aria 1 1 IN IP4 192.0.2.10
+| s=-
+| c=IN IP4 192.0.2.10
+| t=0 0
+| m=audio 32000 RTP/AVP 111 101
+| a=rtpmap:111 opus/48000/2
+| a=rtpmap:101 telephone-event/8000
+| a=sendonly
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| ACK sip:asterisk@203.0.113.5:5060 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKfbe89c6dd36e4296d7126586;rport
+| Max-Forwards: 70
+| From: <sip:1099@pbx.example.com>;tag=1a4bf16f50f76c03
+| To: "Marco" <sip:+17205550199@pbx.example.com>;tag=4b9e2c7a-1f0d-4e3b-8a6c-5d2f1e0b9c8a
+| Call-ID: 3c0b2a19-8e7f-4d6c-b5a4-938271605f4e
+| CSeq: 1 ACK
+| Content-Length: 0
+| 
+event Answered { call: CallId(1), sdp: "v=0\r\no=- 1856924352 1856924353 IN IP4 203.0.113.5\r\ns=Asterisk\r\nc=IN IP4 203.0.113.5\r\nt=0 0\r\nm=audio 18520 RTP/AVP 0 101\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:101 telephone-event/8000\r\na=recvonly\r\n" }
+=== command invite target=sip:201@pbx.example.com
+event Dialing { call: CallId(2), account: AccountId(1) }
+@0ms send udp 203.0.113.5:5060
+| INVITE sip:201@pbx.example.com SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKa364df9a30cce17386080adb;rport
+| Max-Forwards: 70
+| From: <sip:1099@pbx.example.com>;tag=7d6d4c6f6924dcd7
+| To: <sip:201@pbx.example.com>
+| Call-ID: fecedb59326c80a79e10e8a75947ad1f
+| CSeq: 1 INVITE
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>
+| Allow: INVITE, ACK, CANCEL, BYE, OPTIONS, INFO, NOTIFY, UPDATE
+| Supported: replaces, timer
+| User-Agent: Regular/test
+| Content-Type: application/sdp
+| Content-Length: 173
+| 
+| v=0
+| o=aria 1 1 IN IP4 192.0.2.10
+| s=-
+| c=IN IP4 192.0.2.10
+| t=0 0
+| m=audio 32000 RTP/AVP 111 101
+| a=rtpmap:111 opus/48000/2
+| a=rtpmap:101 telephone-event/8000
+| a=sendrecv
+=== recv udp 203.0.113.5:5060
+=== recv udp 203.0.113.5:5060
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| ACK sip:201@203.0.113.5:5060 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK1a17e8e6d7578b84e39fcbe2;rport
+| Max-Forwards: 70
+| From: <sip:1099@pbx.example.com>;tag=7d6d4c6f6924dcd7
+| To: <sip:201@pbx.example.com>;tag=ast-201
+| Call-ID: fecedb59326c80a79e10e8a75947ad1f
+| CSeq: 1 ACK
+| Content-Length: 0
+| 
+event Answered { call: CallId(2), sdp: "v=0\r\no=- 99 99 IN IP4 203.0.113.5\r\ns=Asterisk\r\nc=IN IP4 203.0.113.5\r\nt=0 0\r\nm=audio 18522 RTP/AVP 0 101\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:101 telephone-event/8000\r\na=sendrecv\r\n" }
+=== command refer call=1 target=sip:201@pbx.example.com replaces=2
+@0ms send udp 203.0.113.5:5060
+| REFER sip:asterisk@203.0.113.5:5060 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bKc0360cec90e6364aea594240;rport
+| Max-Forwards: 70
+| From: <sip:1099@pbx.example.com>;tag=1a4bf16f50f76c03
+| To: "Marco" <sip:+17205550199@pbx.example.com>;tag=4b9e2c7a-1f0d-4e3b-8a6c-5d2f1e0b9c8a
+| Call-ID: 3c0b2a19-8e7f-4d6c-b5a4-938271605f4e
+| CSeq: 2 REFER
+| Contact: <sip:1099-f222a20b2192@192.0.2.10:5070;transport=udp;ob>
+| User-Agent: Regular/test
+| Refer-To: <sip:201@pbx.example.com?Replaces=fecedb59326c80a79e10e8a75947ad1f%3Bto-tag%3Dast-201%3Bfrom-tag%3D7d6d4c6f6924dcd7>
+| Referred-By: <sip:1099@pbx.example.com>
+| Content-Length: 0
+| 
+=== recv udp 203.0.113.5:5060
+event ReferAccepted { call: CallId(1) }
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| SIP/2.0 200 OK
+| Via: SIP/2.0/UDP 203.0.113.5:5060;rport;branch=z9hG4bKPjnotify-1
+| From: "Marco" <sip:+17205550199@pbx.example.com>;tag=4b9e2c7a-1f0d-4e3b-8a6c-5d2f1e0b9c8a
+| To: <sip:1099@pbx.example.com>;tag=1a4bf16f50f76c03
+| Call-ID: 3c0b2a19-8e7f-4d6c-b5a4-938271605f4e
+| CSeq: 9205 NOTIFY
+| Server: Regular/test
+| Content-Length: 0
+| 
+event ReferProgress { call: CallId(1), status: 200 }
+@0ms send udp 203.0.113.5:5060
+| BYE sip:asterisk@203.0.113.5:5060 SIP/2.0
+| Via: SIP/2.0/UDP 192.0.2.10:5070;branch=z9hG4bK1da8fe6516ccc0c14b315a61;rport
+| Max-Forwards: 70
+| From: <sip:1099@pbx.example.com>;tag=1a4bf16f50f76c03
+| To: "Marco" <sip:+17205550199@pbx.example.com>;tag=4b9e2c7a-1f0d-4e3b-8a6c-5d2f1e0b9c8a
+| Call-ID: 3c0b2a19-8e7f-4d6c-b5a4-938271605f4e
+| CSeq: 3 BYE
+| User-Agent: Regular/test
+| Content-Length: 0
+| 
+=== recv udp 203.0.113.5:5060
+event Ended { call: CallId(1), reason: Transferred }
+=== recv udp 203.0.113.5:5060
+@0ms send udp 203.0.113.5:5060
+| SIP/2.0 200 OK
+| Via: SIP/2.0/UDP 203.0.113.5:5060;rport;branch=z9hG4bKPjbye-201
+| From: <sip:201@pbx.example.com>;tag=ast-201
+| To: <sip:1099@pbx.example.com>;tag=7d6d4c6f6924dcd7
+| Call-ID: fecedb59326c80a79e10e8a75947ad1f
+| CSeq: 102 BYE
+| Server: Regular/test
+| Content-Length: 0
+| 
+event Ended { call: CallId(2), reason: RemoteHangup }
