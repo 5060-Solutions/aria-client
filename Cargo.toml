@@ -9,10 +9,10 @@ repository = "https://github.com/5060-Solutions/aria-client"
 version = "0.1.0"
 
 [workspace.dependencies]
-aria-media = { path = "crates/media", version = "0.1.0" }
+aria-media = { path = "crates/media", version = "0.1.0", default-features = false }
 aria-sip = { path = "crates/sip", version = "0.1.0" }
 aria-sip-core = { version = "0.1.0", git = "https://github.com/5060-Solutions/aria-sip-core.git", rev = "537efbebfc57b53a81786a4b3b2bc5cb9c4cdc5f" }
-rtp-engine = { version = "0.1.0", git = "https://github.com/5060-Solutions/rtp-engine.git", rev = "da8aa2843dd443eaeff52d96077f5655640fd9ee", default-features = false, features = ["g711", "opus", "srtp", "audio-proc"] }
+rtp-engine = { version = "0.1.0", git = "https://github.com/5060-Solutions/rtp-engine.git", rev = "da8aa2843dd443eaeff52d96077f5655640fd9ee", default-features = false, features = ["g711", "opus", "srtp"] }
 
 base64 = "0.23.1"
 bytes = "1.12.1"
@@ -46,8 +46,17 @@ license.workspace = true
 repository.workspace = true
 description = "Exportable Aria SIP & SRTP voice client core for desktop softphones, mobile native bridges, staff apps, and headless voice clients."
 
+[features]
+default = ["apm"]
+# Software echo cancellation, noise suppression and gain control (WebRTC audio
+# processing). Desktop hosts want it. Phone hosts that run calls behind CallKit or
+# Android's voice-communication audio path get this from the hardware, and the WebRTC
+# build does not cross-compile for iOS or Android, so they turn it off with
+# `default-features = false`. Without it `Apm::Client` behaves like `Apm::Off`.
+apm = ["aria-media/apm"]
+
 [dependencies]
-aria-media.workspace = true
+aria-media = { workspace = true, features = ["engine"] }
 aria-sip.workspace = true
 if-addrs.workspace = true
 rustls.workspace = true

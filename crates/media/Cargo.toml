@@ -7,9 +7,13 @@ repository.workspace = true
 description = "SIP SDP/SDES-SRTP negotiation, RTP media pump, echo cancellation, VAD, DTMF, and jitter playout for Aria voice clients."
 
 [features]
-default = ["engine"]
+default = ["engine", "apm"]
 # Live RTP/SRTP media path backed by rtp-engine.
 engine = ["dep:rtp-engine", "rtp-engine/stream"]
+# WebRTC audio processing (echo cancellation, noise suppression, gain control). Off, the
+# voice processor passes audio through untouched; phone builds turn it off because the
+# platform's own voice path does this work and the WebRTC build targets desktop only.
+apm = ["engine", "rtp-engine/audio-proc"]
 
 [dependencies]
 base64.workspace = true
