@@ -52,6 +52,7 @@ fn cancel(mode: ApmMode, far: &[i16], near: &[i16]) -> (Vec<i16>, Option<f64>) {
     (out, aec.erle_db())
 }
 
+#[cfg(feature = "apm")]
 #[test]
 fn the_echo_canceller_converges_on_the_agent_prompt() {
     let far = fixture("agent").unwrap();

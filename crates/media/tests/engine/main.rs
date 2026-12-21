@@ -455,6 +455,7 @@ async fn a_dropped_call_frees_its_ports_for_the_next() {
 
 /// ★ Each call has its own echo canceller: the one running cancellation
 /// reports its ERLE, the one without reports nothing.
+#[cfg(feature = "apm")]
 #[tokio::test]
 async fn apm_config_is_per_call() {
     let (with, _peer_a) = pair(SrtpPolicy::Optional, ApmMode::TelephonyAgent, true)
