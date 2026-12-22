@@ -1041,6 +1041,9 @@ impl SipStack {
                 }
                 if c.cancel.wanted() {
                     self.send_cancel(call, now);
+                } else if let Some(status) = msg.code().filter(|code| *code > 100) {
+                    let sdp = sdp_bridge::from_body(msg.content_type().as_deref(), &msg.body);
+                    self.emit(SipEvent::Progress { call, status, sdp });
                 }
             }
             ClientEvent::Final(msg) => self.invite_final(call, &msg, now),

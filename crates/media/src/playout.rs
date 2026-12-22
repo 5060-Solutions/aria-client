@@ -130,6 +130,42 @@ impl Playout {
         }
     }
 
+    /// Drop the oldest audio queued for `utterance` down to `keep_ms`, if more than
+    /// `max_ms` waits. For live audio: a microphone that delivered a burst after a
+    /// stall would otherwise be heard that much later for the rest of the call.
+    /// Returns how much was dropped, ms.
+    #[must_use]
+    pub fn trim_backlog(&self, utterance: u64, max_ms: u32, keep_ms: u32) -> u32 {
+        let samples = |ms: u32| {
+            usize::try_from(u64::from(ms) * u64::from(PIPELINE_RATE) / 1_000).unwrap_or(usize::MAX)
+        };
+        let mut state = self.lock();
+        let queued: usize = state
+            .queue
+            .iter()
+            .filter(|s| s.utterance == Some(utterance))
+            .map(|s| s.samples.len())
+            .sum();
+        if queued <= samples(max_ms) {
+            return 0;
+        }
+        let excess = queued.saturating_sub(samples(keep_ms));
+        let mut left = excess;
+        for segment in state
+            .queue
+            .iter_mut()
+            .filter(|s| s.utterance == Some(utterance))
+        {
+            let take = left.min(segment.samples.len());
+            segment.samples.drain(..take);
+            left -= take;
+        }
+        state
+            .queue
+            .retain(|s| s.utterance != Some(utterance) || !s.samples.is_empty());
+        num::millis(excess as u64, PIPELINE_RATE)
+    }
+
     /// Mark `utterance` complete, so its last partial frame is padded and
     /// played rather than held for more.
     pub fn finish(&self, utterance: u64) {

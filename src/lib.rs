@@ -20,6 +20,7 @@ pub use audio::{AudioSink, CallAudio, FRAME_MS, FRAME_SAMPLES, InboundAudio, SAM
 pub use client::AriaClient;
 pub use external::ExternalCall;
 pub use types::{
-    AccountSpec, Apm, CallDirection, CallInfo, CallState, ClientConfig, ClientError, ClientEvent,
-    EndReason, FlowInfo, ListenerSpec, MediaSecurity, PbxFlavor, RegistrationState, SipTransport,
+    AccountSpec, Apm, AudioCodec, CallDirection, CallInfo, CallProgress, CallState, ClientConfig,
+    ClientError, ClientEvent, EndReason, FlowInfo, ListenerSpec, MediaSecurity, PbxFlavor,
+    RegistrationState, SipTransport,
 };

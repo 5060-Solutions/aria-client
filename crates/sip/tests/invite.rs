@@ -1128,3 +1128,41 @@ fn a_refused_2xx_is_acked_then_byed() {
     let bye = only_request(&out, "BYE");
     assert_eq!(header(&bye, "Call-ID"), header(&invite, "Call-ID"));
 }
+
+/// A provisional answer above 100 is passed on, with the SDP it may carry.
+#[test]
+fn provisional_responses_to_our_invite_are_reported() {
+    let mut h = Harness::new();
+    let (acct, _) = registered_user(&mut h, account("1099")).expect("registered");
+    let out = h
+        .cmd(Command::Invite {
+            account: acct,
+            target: Uri::sip_user("201", "pbx.example.com"),
+            sdp: crlf(OFFER),
+            headers: vec![],
+        })
+        .expect("invite");
+    let inv = only_request(&out, "INVITE");
+    let call = h.last_call().expect("call");
+    let sdp_type = [("Content-Type", "application/sdp")];
+    let trying = h.recv(&reply(&inv, 100, "Trying", &[], ""));
+    assert_eq!(events(&trying), [] as [SipEvent; 0]);
+    let ringing = h.recv(&reply(&inv, 180, "Ringing", &[], ""));
+    assert_eq!(
+        events(&ringing),
+        vec![SipEvent::Progress {
+            call,
+            status: 180,
+            sdp: None
+        }]
+    );
+    let early = h.recv(&reply(&inv, 183, "Session Progress", &sdp_type, ANSWER));
+    assert_eq!(
+        events(&early),
+        vec![SipEvent::Progress {
+            call,
+            status: 183,
+            sdp: Some(crlf(ANSWER))
+        }]
+    );
+}

@@ -385,3 +385,37 @@ proptest! {
         let _ = answer_sdp(&text, &local(), SrtpPolicy::Optional);
     }
 }
+
+/// Preferring SRTP offers a key without demanding it: every kind of peer can answer.
+#[test]
+fn a_preferred_key_is_used_when_answered_and_dropped_when_not() {
+    let (ours, pending) = offer_sdp(&local(), SrtpPolicy::Preferred).unwrap();
+    assert!(ours.contains("RTP/AVP ") && ours.contains("a=crypto:1 "));
+    for (proto, extra, keyed) in [
+        ("RTP/AVP", "", false),
+        ("RTP/AVP", CRYPTO, true),
+        ("RTP/SAVP", CRYPTO, true),
+    ] {
+        let n = accept_answer(pending.clone(), &offer(proto, "0", extra)).unwrap();
+        assert_eq!(n.srtp.is_some(), keyed, "{proto} {extra}");
+    }
+    // A SAVP answer without a key is broken, not plain.
+    assert!(accept_answer(pending.clone(), &offer("RTP/SAVP", "0", "")).is_err());
+    // A peer that copies our key line back has not made one: it does not encrypt.
+    let line = ours.lines().find(|l| l.starts_with("a=crypto")).unwrap();
+    let n = accept_answer(pending, &offer("RTP/AVP", "0", &format!("{line}\r\n"))).unwrap();
+    assert!(n.srtp.is_none());
+}
+
+#[test]
+fn an_optional_key_in_an_offer_is_taken_only_when_preferred() {
+    let theirs = offer("RTP/AVP", "0", CRYPTO);
+    let (answer, n) = answer_sdp(&theirs, &local(), SrtpPolicy::Preferred).unwrap();
+    assert!(n.srtp.is_some());
+    // The offer's profile, with our own key.
+    assert!(answer.contains("RTP/AVP ") && answer.contains("a=crypto:1 "));
+    let (answer, n) = answer_sdp(&theirs, &local(), SrtpPolicy::Optional).unwrap();
+    assert!(n.srtp.is_none() && !answer.contains("a=crypto"));
+    let (_, n) = answer_sdp(&offer("RTP/AVP", "0", ""), &local(), SrtpPolicy::Preferred).unwrap();
+    assert!(n.srtp.is_none());
+}

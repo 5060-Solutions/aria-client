@@ -1,14 +1,14 @@
 //! Exportable Aria voice client runtime built on `aria-sip` and `aria-media`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::net::{IpAddr, Ipv4Addr};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use aria_media::{
-    JitterTargets, LocalMedia, MediaConfig, PendingOffer, PortLease, PortPool, accept_answer,
-    answer_sdp, offer_sdp,
+    JitterTargets, LocalMedia, MediaConfig, Negotiated, PendingOffer, PortLease, PortPool,
+    SrtpPolicy, accept_answer, answer_sdp, offer_sdp,
 };
 use aria_sip::runtime::{SipHandle, SipRuntime, TlsConfig, TrustRoots, os_seed};
 use aria_sip::{
@@ -23,8 +23,8 @@ use crate::audio::{ActiveMedia, CallAudio};
 use crate::external::ExternalCall;
 use crate::sdp::{answer_direction_for, sdp_direction, sdp_with_direction};
 use crate::types::{
-    AccountSpec, CallDirection, CallInfo, CallState, ClientConfig, ClientError, ClientEvent,
-    EndReason, FlowInfo, RegistrationState,
+    AccountSpec, CallDirection, CallInfo, CallProgress, CallState, ClientConfig, ClientError,
+    ClientEvent, EndReason, FlowInfo, RegistrationState, SipTransport,
 };
 
 /// Client-level command dispatched to the background actor.
@@ -55,14 +55,24 @@ enum CallPhase {
     },
     Dialing {
         pending: Box<PendingOffer>,
-        lease: PortLease,
+        /// `None` while early media holds it.
+        lease: Option<PortLease>,
+        port: u16,
         local_sdp: String,
+        early: Option<Box<EarlyMedia>>,
     },
     Established {
         local_sdp: String,
         media: Option<ActiveMedia>,
         audio_ready: Option<CallAudio>,
     },
+}
+
+/// Audio the far end sends before it answers.
+struct EarlyMedia {
+    media: ActiveMedia,
+    negotiated: Negotiated,
+    audio_ready: Option<CallAudio>,
 }
 
 struct TrackedCall {
@@ -128,6 +138,7 @@ impl AriaClient {
             dtmf_tx,
             accounts_by_id: HashMap::new(),
             accounts_by_sip: HashMap::new(),
+            clear_accounts: HashSet::new(),
             calls: HashMap::new(),
             calls_by_sip: HashMap::new(),
             next_account: 1,
@@ -313,6 +324,8 @@ struct Actor {
     dtmf_tx: mpsc::UnboundedSender<(SipCallId, char)>,
     accounts_by_id: HashMap<u64, SipAccountId>,
     accounts_by_sip: HashMap<SipAccountId, u64>,
+    /// Accounts whose signaling is not encrypted, so that no key may travel in it.
+    clear_accounts: HashSet<u64>,
     calls: HashMap<u64, TrackedCall>,
     calls_by_sip: HashMap<SipCallId, u64>,
     next_account: u64,
@@ -420,6 +433,7 @@ impl Actor {
 
     async fn register_account(&mut self, spec: AccountSpec) -> Result<u64, ClientError> {
         let cfg = build_account_config(&spec)?;
+        let clear = spec.transport != SipTransport::Tls;
         let sip_id = self
             .sip
             .add_account(cfg)
@@ -429,6 +443,9 @@ impl Actor {
         self.next_account += 1;
         self.accounts_by_id.insert(id, sip_id);
         self.accounts_by_sip.insert(sip_id, id);
+        if clear {
+            self.clear_accounts.insert(id);
+        }
         self.emit(ClientEvent::RegistrationChanged {
             account_id: id,
             state: RegistrationState::Registering,
@@ -448,6 +465,15 @@ impl Actor {
             .map_err(|e| ClientError::Sip(e.to_string()))
     }
 
+    /// The media security for a call on `account_id`.
+    fn srtp_policy(&self, account_id: u64) -> SrtpPolicy {
+        if self.media.srtp == SrtpPolicy::Preferred && self.clear_accounts.contains(&account_id) {
+            SrtpPolicy::Optional
+        } else {
+            self.media.srtp
+        }
+    }
+
     async fn place_call(&mut self, account_id: u64, target: &str) -> Result<u64, ClientError> {
         let sip_account = self
             .accounts_by_id
@@ -463,8 +489,8 @@ impl Actor {
             .map_err(|e| ClientError::Media(e.to_string()))?;
         let mut local = LocalMedia::new(self.media.public_ip, lease.rtp_port());
         local.allow_loopback = self.media.public_ip.is_loopback();
-        let (sdp, pending) =
-            offer_sdp(&local, self.media.srtp).map_err(|e| ClientError::Media(e.to_string()))?;
+        let (sdp, pending) = offer_sdp(&local, self.srtp_policy(account_id))
+            .map_err(|e| ClientError::Media(e.to_string()))?;
 
         let sip_call = self
             .sip
@@ -485,6 +511,9 @@ impl Actor {
             muted: false,
             local_hold: false,
             remote_hold: false,
+            progress: CallProgress::None,
+            codec: None,
+            encrypted: None,
             flow: FlowInfo::default(),
         };
         let tracked = TrackedCall {
@@ -492,8 +521,10 @@ impl Actor {
             sip_call,
             phase: CallPhase::Dialing {
                 pending: Box::new(pending),
-                lease,
+                port: lease.rtp_port(),
+                lease: Some(lease),
                 local_sdp: sdp,
+                early: None,
             },
             pending_reinvite_is_hold: None,
         };
@@ -504,13 +535,13 @@ impl Actor {
     }
 
     async fn answer_call(&mut self, call_id: u64) -> Result<(), ClientError> {
-        let offer_sdp = {
+        let (offer_sdp, account_id) = {
             let call = self
                 .calls
                 .get(&call_id)
                 .ok_or_else(|| ClientError::InvalidState(format!("unknown call {call_id}")))?;
             match &call.phase {
-                CallPhase::Incoming { offer_sdp } => offer_sdp.clone(),
+                CallPhase::Incoming { offer_sdp } => (offer_sdp.clone(), call.info.account_id),
                 _ => return Err(ClientError::InvalidState("call is not incoming".to_owned())),
             }
         };
@@ -521,7 +552,7 @@ impl Actor {
             .map_err(|e| ClientError::Media(e.to_string()))?;
         let mut local = LocalMedia::new(self.media.public_ip, lease.rtp_port());
         local.allow_loopback = self.media.public_ip.is_loopback();
-        let (local_sdp, neg) = answer_sdp(&offer_sdp, &local, self.media.srtp)
+        let (local_sdp, neg) = answer_sdp(&offer_sdp, &local, self.srtp_policy(account_id))
             .map_err(|e| ClientError::Media(e.to_string()))?;
         let media = aria_media::start(neg, lease, &self.media)
             .await
@@ -553,6 +584,9 @@ impl Actor {
             };
             let muted = Arc::new(AtomicBool::new(call.info.muted));
             let (active, audio) = ActiveMedia::attach(media, muted, dtmf_tx);
+            let (codec, encrypted) = active.describe();
+            call.info.codec = Some(codec);
+            call.info.encrypted = Some(encrypted);
             call.phase = CallPhase::Established {
                 local_sdp,
                 media: Some(active),
@@ -733,21 +767,27 @@ impl Actor {
 
     fn take_audio(&mut self, call_id: u64) -> Option<CallAudio> {
         let call = self.calls.get_mut(&call_id)?;
-        if let CallPhase::Established { audio_ready, .. } = &mut call.phase {
-            return audio_ready.take();
+        match &mut call.phase {
+            CallPhase::Established { audio_ready, .. } => audio_ready.take(),
+            CallPhase::Dialing {
+                early: Some(early), ..
+            } => early.audio_ready.take(),
+            _ => None,
         }
-        None
     }
 
     async fn remove_call(&mut self, call_id: u64, reason: EndReason) {
         if let Some(call) = self.calls.remove(&call_id) {
             self.calls_by_sip.remove(&call.sip_call);
-            if let CallPhase::Established {
-                media: Some(active),
-                ..
-            } = call.phase
-            {
-                active.stop().await;
+            match call.phase {
+                CallPhase::Established {
+                    media: Some(active),
+                    ..
+                } => active.stop().await,
+                CallPhase::Dialing {
+                    early: Some(early), ..
+                } => early.media.stop().await,
+                _ => {}
             }
             self.emit(ClientEvent::CallEnded { call_id, reason });
         }
@@ -778,6 +818,7 @@ impl Actor {
             SipEvent::Unregistered { account } => {
                 if let Some(id) = self.accounts_by_sip.remove(&account) {
                     self.accounts_by_id.remove(&id);
+                    self.clear_accounts.remove(&id);
                     self.emit(ClientEvent::RegistrationChanged {
                         account_id: id,
                         state: RegistrationState::Unregistered,
@@ -790,6 +831,9 @@ impl Actor {
                 info,
             } => {
                 self.on_incoming(call, account, *info);
+            }
+            SipEvent::Progress { call, sdp, .. } => {
+                self.on_progress(call, sdp.as_deref()).await;
             }
             SipEvent::Answered { call, sdp } => {
                 self.on_answered(call, &sdp).await;
@@ -870,6 +914,9 @@ impl Actor {
             muted: false,
             local_hold: false,
             remote_hold: false,
+            progress: CallProgress::None,
+            codec: None,
+            encrypted: None,
             flow,
         };
         let tracked = TrackedCall {
@@ -883,6 +930,126 @@ impl Actor {
         self.calls.insert(call_id, tracked);
         self.calls_by_sip.insert(sip_call, call_id);
         self.emit(ClientEvent::IncomingCall { call: info });
+    }
+
+    /// The far end rings, or already sends audio.
+    async fn on_progress(&mut self, sip_call: SipCallId, sdp: Option<&str>) {
+        let Some(&call_id) = self.calls_by_sip.get(&sip_call) else {
+            return;
+        };
+        let audio = match sdp {
+            // An answer that sends nothing is no more than ringing.
+            Some(sdp) if !matches!(sdp_direction(sdp), "inactive" | "recvonly") => {
+                self.start_early(call_id, sip_call, sdp).await
+            }
+            _ => false,
+        };
+        let Some(call) = self.calls.get_mut(&call_id) else {
+            return;
+        };
+        let CallPhase::Dialing { early, .. } = &call.phase else {
+            return;
+        };
+        let progress = if early.is_some() {
+            CallProgress::EarlyMedia
+        } else {
+            CallProgress::Ringing
+        };
+        if !audio && call.info.progress == progress {
+            return;
+        }
+        let described = early.as_ref().map(|e| e.media.describe());
+        call.info.progress = progress;
+        call.info.codec = described.map(|(codec, _)| codec);
+        call.info.encrypted = described.map(|(_, encrypted)| encrypted);
+        let info = call.info.clone();
+        self.emit(ClientEvent::CallUpdated { call: info });
+    }
+
+    /// Starts the audio of a provisional answer, muted this way until the call is
+    /// answered. Returns whether it started; if it cannot, the call goes on without.
+    async fn start_early(&mut self, call_id: u64, sip_call: SipCallId, sdp: &str) -> bool {
+        let Some(call) = self.calls.get_mut(&call_id) else {
+            return false;
+        };
+        let CallPhase::Dialing {
+            pending,
+            lease,
+            port,
+            early,
+            ..
+        } = &mut call.phase
+        else {
+            return false;
+        };
+        let negotiated = match accept_answer((**pending).clone(), sdp) {
+            Ok(negotiated) => negotiated,
+            Err(e) => {
+                tracing::debug!(error = %e, "early media not usable");
+                return false;
+            }
+        };
+        if early.as_ref().is_some_and(|e| e.negotiated == negotiated) {
+            return false;
+        }
+        // Another phone or an announcement took over: its audio replaces the first.
+        if let Some(old) = early.take() {
+            old.media.stop().await;
+        }
+        let Some(lease) = lease.take().or_else(|| self.media.ports.lease_port(*port)) else {
+            return false;
+        };
+        let media = match aria_media::start(negotiated.clone(), lease, &self.media).await {
+            Ok(media) => media,
+            Err(e) => {
+                tracing::debug!(error = %e, "early media did not start");
+                return false;
+            }
+        };
+        let muted = Arc::new(AtomicBool::new(true));
+        let dtmf_tx = self.dtmf_tx_for(sip_call);
+        let (media, audio) = ActiveMedia::attach(media, muted, dtmf_tx);
+        if let Some(call) = self.calls.get_mut(&call_id)
+            && let CallPhase::Dialing { early, .. } = &mut call.phase
+        {
+            *early = Some(Box::new(EarlyMedia {
+                media,
+                negotiated,
+                audio_ready: Some(audio),
+            }));
+            return true;
+        }
+        media.stop().await;
+        false
+    }
+
+    /// The media of an answered call: its early media going on, or new media.
+    async fn open_media(
+        &self,
+        pending: PendingOffer,
+        sdp: &str,
+        (lease, port): (Option<PortLease>, u16),
+        early: Option<Box<EarlyMedia>>,
+        dtmf_tx: mpsc::UnboundedSender<char>,
+    ) -> Result<(ActiveMedia, Option<CallAudio>), String> {
+        let answer = accept_answer(pending, sdp).map_err(|e| e.to_string());
+        if let Some(early) = early {
+            // A 200 may leave out the answer its provisional response gave.
+            if sdp.is_empty() || answer.as_ref().is_ok_and(|n| *n == early.negotiated) {
+                return Ok((early.media, early.audio_ready));
+            }
+            early.media.stop().await;
+        }
+        let negotiated = answer?;
+        let lease = lease
+            .or_else(|| self.media.ports.lease_port(port))
+            .ok_or("its RTP port was taken")?;
+        let media = aria_media::start(negotiated, lease, &self.media)
+            .await
+            .map_err(|e| e.to_string())?;
+        let muted = Arc::new(AtomicBool::new(true));
+        let (active, audio) = ActiveMedia::attach(media, muted, dtmf_tx);
+        Ok((active, Some(audio)))
     }
 
     async fn on_answered(&mut self, sip_call: SipCallId, sdp: &str) {
@@ -911,19 +1078,19 @@ impl Actor {
         let CallPhase::Dialing {
             pending,
             lease,
+            port,
             local_sdp,
+            early,
         } = prev.phase
         else {
             *call = prev;
             return;
         };
-        let started = match accept_answer(*pending, sdp) {
-            Ok(neg) => aria_media::start(neg, lease, &self.media)
-                .await
-                .map_err(|e| e.to_string()),
-            Err(e) => Err(e.to_string()),
-        };
-        let media = match started {
+        let dtmf_tx = self.dtmf_tx_for(sip_call);
+        let started = self
+            .open_media(*pending, sdp, (lease, port), early, dtmf_tx)
+            .await;
+        let (active, audio_ready) = match started {
             Ok(m) => m,
             Err(msg) => {
                 self.emit(ClientEvent::Error {
@@ -940,17 +1107,19 @@ impl Actor {
                 return;
             }
         };
-        let dtmf_tx = self.dtmf_tx_for(sip_call);
         let Some(call) = self.calls.get_mut(&call_id) else {
-            media.stop().await;
+            active.stop().await;
             return;
         };
-        let muted = Arc::new(AtomicBool::new(call.info.muted));
-        let (active, audio) = ActiveMedia::attach(media, muted, dtmf_tx);
+        active.set_muted(call.info.muted);
+        let (codec, encrypted) = active.describe();
+        call.info.codec = Some(codec);
+        call.info.encrypted = Some(encrypted);
+        call.info.progress = CallProgress::None;
         call.phase = CallPhase::Established {
             local_sdp,
             media: Some(active),
-            audio_ready: Some(audio),
+            audio_ready,
         };
         call.info.state = CallState::Active;
         let info = call.info.clone();

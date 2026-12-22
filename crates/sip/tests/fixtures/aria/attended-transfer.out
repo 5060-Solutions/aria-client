@@ -170,6 +170,7 @@ event Dialing { call: CallId(2), account: AccountId(1) }
 | a=rtpmap:101 telephone-event/8000
 | a=sendrecv
 === recv tcp 203.0.113.5:5060
+event Progress { call: CallId(2), status: 180, sdp: None }
 === recv tcp 203.0.113.5:5060
 @0ms send tcp 203.0.113.5:5060
 | ACK sip:pbx@203.0.113.5:5060;transport=tcp SIP/2.0

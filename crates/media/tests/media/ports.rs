@@ -31,3 +31,14 @@ fn a_bad_range_is_refused() {
         "no even port with its pair"
     );
 }
+
+#[test]
+fn a_port_can_be_leased_again_by_number_once_free() {
+    let pool = PortPool::new(40_100, 40_103).unwrap();
+    let lease = pool.lease().unwrap();
+    let port = lease.rtp_port();
+    assert!(pool.lease_port(port).is_none(), "in use");
+    drop(lease);
+    assert_eq!(pool.lease_port(port).map(|l| l.rtp_port()), Some(port));
+    assert!(pool.lease_port(1).is_none(), "not ours");
+}

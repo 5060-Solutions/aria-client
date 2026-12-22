@@ -129,3 +129,18 @@ fn trim_ends_one_utterance_at_a_boundary_and_keeps_the_next() {
     p.trim(5, 100);
     assert_eq!(p.next_frame(), None);
 }
+
+/// Live audio that piled up is caught up with, the oldest dropped first.
+#[test]
+fn a_backlog_of_live_audio_is_trimmed() {
+    let playout = Playout::new();
+    playout.push(1, AudioChunk::Pcm16k(vec![1; 1_600]));
+    assert_eq!(playout.trim_backlog(1, 100, 40), 0, "100 ms may wait");
+    playout.push(1, AudioChunk::Pcm16k(vec![2; 640]));
+    assert_eq!(playout.trim_backlog(2, 100, 40), 0, "not this utterance");
+    assert_eq!(playout.trim_backlog(1, 100, 40), 100);
+    assert_eq!(
+        drain(&playout, 3),
+        vec![Some([2; 320]), Some([2; 320]), None]
+    );
+}

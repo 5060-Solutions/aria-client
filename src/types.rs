@@ -56,8 +56,11 @@ pub enum MediaSecurity {
     /// Refuse calls without SDES-SRTP keys (recommended for TLS accounts).
     #[default]
     Required,
-    /// Accept SRTP if offered, or plain RTP if not.
+    /// Accept SRTP if offered, or plain RTP if not. Calls placed offer plain RTP.
     Optional,
+    /// Encrypt whenever the far end can: calls placed offer SRTP keys beside plain
+    /// RTP. Over signaling that would show the keys (UDP, TCP) this is `Optional`.
+    Preferred,
 }
 
 impl From<MediaSecurity> for aria_media::SrtpPolicy {
@@ -65,6 +68,7 @@ impl From<MediaSecurity> for aria_media::SrtpPolicy {
         match value {
             MediaSecurity::Required => Self::Required,
             MediaSecurity::Optional => Self::Optional,
+            MediaSecurity::Preferred => Self::Preferred,
         }
     }
 }
@@ -191,6 +195,49 @@ pub enum RegistrationState {
     Unregistered,
 }
 
+/// The audio codec of a call.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AudioCodec {
+    /// Opus, 48 kHz.
+    Opus,
+    /// G.722, 16 kHz.
+    G722,
+    /// G.711 μ-law, 8 kHz.
+    Pcmu,
+    /// G.711 A-law, 8 kHz.
+    Pcma,
+    /// G.729, 8 kHz (never negotiated today).
+    G729,
+}
+
+impl From<aria_media::Codec> for AudioCodec {
+    fn from(value: aria_media::Codec) -> Self {
+        match value {
+            aria_media::Codec::Opus => Self::Opus,
+            aria_media::Codec::G722 => Self::G722,
+            aria_media::Codec::Pcmu => Self::Pcmu,
+            aria_media::Codec::Pcma => Self::Pcma,
+            aria_media::Codec::G729 => Self::G729,
+        }
+    }
+}
+
+/// What is known of a call placed here before it is answered.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CallProgress {
+    /// Nothing yet, or the call is past this.
+    #[default]
+    None,
+    /// The far end rings and sends no audio meanwhile: the app plays its own ringback.
+    Ringing,
+    /// The far end already sends audio (its own ringback, an announcement).
+    /// [`crate::AriaClient::take_audio`] has it; the microphone stays closed until the
+    /// call is answered.
+    EarlyMedia,
+}
+
 /// Call direction relative to this client.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -290,6 +337,12 @@ pub struct CallInfo {
     pub local_hold: bool,
     /// Whether the remote peer placed the call on hold.
     pub remote_hold: bool,
+    /// How far a call placed here has come, before it is answered.
+    pub progress: CallProgress,
+    /// The codec, once there is media.
+    pub codec: Option<AudioCodec>,
+    /// Whether the media runs over SRTP, once there is media.
+    pub encrypted: Option<bool>,
     /// Aria flow context (if available).
     pub flow: FlowInfo,
 }

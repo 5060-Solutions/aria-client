@@ -34,6 +34,9 @@ const RESERVED_SLOTS: usize = 4;
 /// How often RTCP goes out and the stats are refreshed.
 const RTCP_INTERVAL: Duration = Duration::from_secs(5);
 const STATS_INTERVAL: Duration = Duration::from_secs(1);
+/// A sender this far behind (the process was suspended) starts afresh instead of
+/// catching up packet by packet.
+const SEND_CATCH_UP: Duration = Duration::from_millis(200);
 
 fn codec_type(codec: Codec) -> CodecType {
     match codec {
@@ -67,6 +70,8 @@ pub struct CallMedia {
     control: mpsc::Sender<Control>,
     task: tokio::task::JoinHandle<()>,
     local: SocketAddr,
+    codec: Codec,
+    encrypted: bool,
 }
 
 impl CallMedia {
@@ -83,6 +88,18 @@ impl CallMedia {
         self.control
             .try_send(Control::Dtmf(digit))
             .map_err(|_| MediaError::Engine("the call's media has stopped".to_owned()))
+    }
+
+    /// The codec in use.
+    #[must_use]
+    pub fn codec(&self) -> Codec {
+        self.codec
+    }
+
+    /// Whether the media runs over SRTP, both ways.
+    #[must_use]
+    pub fn is_encrypted(&self) -> bool {
+        self.encrypted
     }
 
     /// The local RTP address.
@@ -148,6 +165,7 @@ pub async fn start(
     let control_socket = bind(cfg.public_ip, lease.rtcp_port()).await?;
     let local = media_socket.local_addr()?;
 
+    let (used, encrypted) = (neg.codec, neg.srtp.is_some());
     let codec = codec_type(neg.codec);
     let mut config = StreamConfig::new(codec, neg.remote);
     config.payload_type = neg.payload_type;
@@ -193,6 +211,8 @@ pub async fn start(
         control,
         task,
         local,
+        codec: used,
+        encrypted,
     })
 }
 
@@ -249,7 +269,9 @@ async fn run(
 ) {
     let _lease = lease;
     let mut send = tokio::time::interval(Duration::from_millis(20));
-    send.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    // A late tick is made up for: skipping it would send slower than real time, and the
+    // audio still to send would wait longer with every late one.
+    send.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Burst);
     let mut rtcp = tokio::time::interval(RTCP_INTERVAL);
     let mut report = tokio::time::interval(STATS_INTERVAL);
     let mut digits = 0u32;
@@ -290,7 +312,10 @@ async fn run(
                     }
                 }
             }
-            _ = send.tick() => {
+            due = send.tick() => {
+                if due.elapsed() > SEND_CATCH_UP {
+                    send.reset();
+                }
                 let next = playout.next_frame();
                 let pcm = pipeline.outbound(&next.unwrap_or([0; FRAME_SAMPLES]));
                 if let Err(e) = stream.send_frame(&pcm).await {

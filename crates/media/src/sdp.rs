@@ -32,6 +32,11 @@ const KEY_LEN: usize = 30;
 pub enum SrtpPolicy {
     /// SRTP when the peer offers it, plain RTP otherwise. Offers are plain.
     Optional,
+    /// SRTP whenever the peer can, plain RTP otherwise. Offers are `RTP/AVP` with a
+    /// key, which a peer without SRTP ignores and one with it answers with its own;
+    /// a key in a peer's `RTP/AVP` offer is taken the same way. Only for signaling
+    /// that hides the keys (TLS, HTTPS).
+    Preferred,
     /// SRTP or no call: for signalling over TLS across the internet, where
     /// plain RTP would undo it. Offers carry keys; offers and answers
     /// without them are refused.
@@ -380,9 +385,10 @@ fn write(
     codecs: &[(Codec, u8)],
     dtmf: Option<u8>,
     crypto: Option<(u32, &KeyMaterial)>,
+    demand_srtp: bool,
 ) -> String {
     let address = address_line(local.ip);
-    let proto = if crypto.is_some() {
+    let proto = if crypto.is_some() && demand_srtp {
         "RTP/SAVP"
     } else {
         "RTP/AVP"
@@ -432,7 +438,7 @@ pub fn answer_sdp(
     let (codec, payload_type) = parsed
         .pick(&Codec::ACCEPTED)
         .ok_or(SdpError::NoCommonCodec)?;
-    let crypto = if parsed.secure {
+    let crypto = if parsed.secure || policy == SrtpPolicy::Preferred {
         parsed.crypto.as_ref()
     } else {
         None
@@ -456,6 +462,8 @@ pub fn answer_sdp(
         &[(codec, payload_type)],
         dtmf_pt,
         srtp.as_ref().map(|k| (k.tag, &k.local)),
+        // The answer keeps the offer's profile (RFC 3264 6).
+        parsed.secure,
     );
     Ok((
         answer,
@@ -471,7 +479,8 @@ pub fn answer_sdp(
 }
 
 /// Make an offer: Opus, PCMU and PCMA with telephone-event, and an SRTP key
-/// when the policy requires SRTP.
+/// when the policy requires SRTP (`RTP/SAVP`) or prefers it (`RTP/AVP`, so a peer
+/// without SRTP can still answer).
 ///
 /// # Errors
 /// [`SdpError::Random`] if no key could be made.
@@ -480,7 +489,7 @@ pub fn offer_sdp(
     policy: SrtpPolicy,
 ) -> Result<(String, PendingOffer), SdpError> {
     let local_key = match policy {
-        SrtpPolicy::Required => Some(KeyMaterial::generate()?),
+        SrtpPolicy::Required | SrtpPolicy::Preferred => Some(KeyMaterial::generate()?),
         SrtpPolicy::Optional => None,
     };
     let codecs: Vec<(Codec, u8)> = Codec::OFFERED
@@ -492,6 +501,7 @@ pub fn offer_sdp(
         &codecs,
         Some(local.dtmf_pt),
         local_key.as_ref().map(|k| (1, k)),
+        policy == SrtpPolicy::Required,
     );
     Ok((
         offer,
@@ -519,10 +529,13 @@ pub fn accept_answer(pending: PendingOffer, answer: &str) -> Result<Negotiated, 
     if ptime_ms != 20 {
         return Err(SdpError::UnsupportedPtime);
     }
-    let srtp = match (
-        pending.local_key,
-        parsed.secure.then_some(parsed.crypto).flatten(),
-    ) {
+    let preferred = pending.policy == SrtpPolicy::Preferred;
+    let theirs = (parsed.secure || preferred)
+        .then_some(parsed.crypto)
+        .flatten();
+    let srtp = match (pending.local_key, theirs) {
+        // A PBX that copied our key line without reading it does not encrypt.
+        (Some(local), Some(c)) if c.key == local && preferred && !parsed.secure => None,
         // Our own key echoed back would make our own packets, reflected,
         // authenticate as the peer's.
         (Some(local), Some(c)) if c.key == local => return Err(SdpError::SrtpRequired),
@@ -531,6 +544,7 @@ pub fn accept_answer(pending: PendingOffer, answer: &str) -> Result<Negotiated, 
             remote: c.key,
             tag: c.tag,
         }),
+        (Some(_), None) if preferred && !parsed.secure => None,
         (Some(_), None) => return Err(SdpError::SrtpRequired),
         (None, _) if pending.policy == SrtpPolicy::Required => return Err(SdpError::SrtpRequired),
         (None, _) => None,

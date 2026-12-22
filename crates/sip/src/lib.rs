@@ -353,6 +353,15 @@ pub enum SipEvent {
         /// The account it goes out on.
         account: AccountId,
     },
+    /// An outgoing call is making progress: a provisional response above 100.
+    Progress {
+        /// The call.
+        call: CallId,
+        /// The status: 180 (it rings), 183 ...
+        status: u16,
+        /// The answer it carries, when the far end sends audio before it answers.
+        sdp: Option<String>,
+    },
     /// A call for an account. Answer it with [`Command::Answer`] or refuse it.
     Incoming {
         /// The call.
@@ -543,6 +552,7 @@ impl SipEvent {
             Self::RegistrationFailed { .. } => "registration_failed",
             Self::Unregistered { .. } => "unregistered",
             Self::Dialing { .. } => "dialing",
+            Self::Progress { .. } => "progress",
             Self::Incoming { .. } => "incoming",
             Self::Cancelled { .. } => "cancelled",
             Self::Answered { .. } => "answered",
@@ -580,6 +590,12 @@ impl fmt::Debug for SipEvent {
                 .debug_struct("Dialing")
                 .field("call", call)
                 .field("account", account)
+                .finish(),
+            Self::Progress { call, status, sdp } => f
+                .debug_struct("Progress")
+                .field("call", call)
+                .field("status", status)
+                .field("sdp", &sdp.as_ref().map(|s| Redacted(s.len())))
                 .finish(),
             Self::Incoming {
                 call,

@@ -55,6 +55,19 @@ impl PortPool {
         })
     }
 
+    /// Lease the pair starting at `port` again, if it is free: for media that stops
+    /// and starts over at the address the peer already has.
+    #[must_use]
+    pub fn lease_port(&self, port: u16) -> Option<PortLease> {
+        let mut free = self.free.lock().unwrap_or_else(PoisonError::into_inner);
+        let at = free.iter().position(|p| *p == port)?;
+        let _ = free.remove(at);
+        Some(PortLease {
+            port,
+            free: Arc::clone(&self.free),
+        })
+    }
+
     /// Pairs free.
     #[must_use]
     pub fn available(&self) -> usize {

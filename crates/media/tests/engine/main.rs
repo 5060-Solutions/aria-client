@@ -10,9 +10,9 @@ use std::sync::atomic::{AtomicU16, Ordering};
 use std::time::{Duration, Instant};
 
 use aria_media::{
-    ApmMode, AudioChunk, BargeInConfig, BargeInDetector, CallMedia, JitterTargets, LocalMedia,
-    MediaConfig, MediaIn, Negotiated, PortPool, SrtpPolicy, accept_answer, answer_sdp, dtmf,
-    offer_sdp, start, wav,
+    ApmMode, AudioChunk, BargeInConfig, BargeInDetector, CallMedia, Codec, JitterTargets,
+    LocalMedia, MediaConfig, MediaIn, Negotiated, PortPool, SrtpPolicy, accept_answer, answer_sdp,
+    dtmf, offer_sdp, start, wav,
 };
 use num_traits::ToPrimitive;
 use rtp_engine::rtp::RtpHeader;
@@ -124,6 +124,18 @@ fn tone(ms: usize) -> Vec<i16> {
         .collect()
 }
 
+/// Two ends that prefer SRTP use it, and each says so.
+#[tokio::test]
+async fn preferred_srtp_is_used_by_both_ends() {
+    let (a, mut b) = pair(SrtpPolicy::Preferred, ApmMode::Off, true)
+        .await
+        .unwrap();
+    assert!(a.is_encrypted() && b.is_encrypted());
+    assert_eq!((a.codec(), b.codec()), (Codec::Opus, Codec::Opus));
+    a.playout.push(1, AudioChunk::Pcm16k(tone(400)));
+    assert!(energy(&collect(&mut b, 800).await) > 1e8);
+}
+
 #[tokio::test]
 async fn call_media_round_trip_opus_srtp() {
     let (a, mut b) = pair(SrtpPolicy::Required, ApmMode::Off, true)
@@ -200,13 +212,15 @@ async fn answered(policy: SrtpPolicy) -> Option<(CallMedia, UdpSocket, Option<Sr
     let port = peer.local_addr().ok()?.port();
     let (key_ctx, key) = SrtpContext::generate().ok()?;
     let crypto = match policy {
-        SrtpPolicy::Required => format!("a=crypto:1 AES_CM_128_HMAC_SHA1_80 inline:{key}\r\n"),
+        SrtpPolicy::Required | SrtpPolicy::Preferred => {
+            format!("a=crypto:1 AES_CM_128_HMAC_SHA1_80 inline:{key}\r\n")
+        }
         SrtpPolicy::Optional => String::new(),
     };
-    let proto = if crypto.is_empty() {
-        "RTP/AVP"
-    } else {
+    let proto = if policy == SrtpPolicy::Required {
         "RTP/SAVP"
+    } else {
+        "RTP/AVP"
     };
     let offer = format!(
         "v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\ns=-\r\nc=IN IP4 127.0.0.1\r\nt=0 0\r\n\

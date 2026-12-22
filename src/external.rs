@@ -13,7 +13,7 @@ use tokio::sync::mpsc;
 
 use crate::audio::{ActiveMedia, CallAudio};
 use crate::sdp::sdp_with_direction;
-use crate::types::ClientError;
+use crate::types::{AudioCodec, ClientError};
 
 /// Running media of a call that was answered outside the SIP stack.
 ///
@@ -41,6 +41,18 @@ impl ExternalCall {
         let (dtmf_tx, _) = mpsc::unbounded_channel();
         let (media, audio) = ActiveMedia::attach(media, Arc::new(AtomicBool::new(false)), dtmf_tx);
         Ok((Self { media, local_sdp }, audio))
+    }
+
+    /// The codec in use.
+    #[must_use]
+    pub fn codec(&self) -> AudioCodec {
+        self.media.describe().0
+    }
+
+    /// Whether the media runs over SRTP.
+    #[must_use]
+    pub fn is_encrypted(&self) -> bool {
+        self.media.describe().1
     }
 
     /// The SDP answer, to be sent to whoever holds the dialog.

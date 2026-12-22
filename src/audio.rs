@@ -9,6 +9,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use aria_media::{AudioChunk, BRIDGE_UTTERANCE, CallMedia, MediaIn, MediaStats, Playout};
 use tokio::sync::{mpsc, watch};
 
+use crate::types::AudioCodec;
+
 /// Sample rate of the [`CallAudio`] PCM interface (16 kHz).
 pub const SAMPLE_RATE_HZ: u32 = aria_media::PIPELINE_RATE;
 /// Samples per 20 ms PCM frame at [`SAMPLE_RATE_HZ`].
@@ -47,6 +49,17 @@ impl AudioSink {
         }
         self.playout
             .push(BRIDGE_UTTERANCE, AudioChunk::Pcm16k(samples.to_vec()));
+    }
+
+    /// Queues live microphone audio, never letting it lag: when more than `max_ms`
+    /// waits to be sent, the oldest is dropped down to `keep_ms`. Does nothing while
+    /// locally muted.
+    pub fn send_live_pcm16k(&self, samples: &[i16], max_ms: u32, keep_ms: u32) {
+        self.send_pcm16k(samples);
+        let dropped = self.playout.trim_backlog(BRIDGE_UTTERANCE, max_ms, keep_ms);
+        if dropped > 0 {
+            tracing::debug!(dropped_ms = dropped, "microphone audio was late");
+        }
     }
 
     /// Queues 8 kHz G.711 μ-law bytes for transmission to the remote peer.
@@ -126,6 +139,11 @@ impl ActiveMedia {
             forwarder,
         };
         (handle, CallAudio { rx, sink })
+    }
+
+    /// The codec in use, and whether the media is encrypted.
+    pub(crate) fn describe(&self) -> (AudioCodec, bool) {
+        (self.media.codec().into(), self.media.is_encrypted())
     }
 
     pub(crate) fn send_dtmf(&self, digit: char) -> Result<(), aria_media::MediaError> {
