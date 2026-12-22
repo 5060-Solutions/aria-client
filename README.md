@@ -81,6 +81,8 @@ client.shutdown().await?;
 # }
 ```
 
+A phone app woken by a push has no registration to ring on: a gateway holds the SIP dialog and passes the caller's SDP offer over HTTPS. `client.answer_offer(&offer)` answers it with the same media engine and returns an `ExternalCall` (answer SDP, hold offers, mute, DTMF, stop) and its `CallAudio`.
+
 ## Architecture
 
 ![Aria Client architecture: Host App <-> AriaClient <-> aria-sip and aria-media](assets/architecture.svg)

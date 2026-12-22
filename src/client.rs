@@ -20,6 +20,7 @@ use rustls::pki_types::pem::PemObject as _;
 use tokio::sync::{broadcast, mpsc, oneshot};
 
 use crate::audio::{ActiveMedia, CallAudio};
+use crate::external::ExternalCall;
 use crate::sdp::{answer_direction_for, sdp_direction, sdp_with_direction};
 use crate::types::{
     AccountSpec, CallDirection, CallInfo, CallState, ClientConfig, ClientError, ClientEvent,
@@ -76,6 +77,9 @@ struct TrackedCall {
 pub struct AriaClient {
     ctl: mpsc::Sender<ActorCmd>,
     events: broadcast::Sender<ClientEvent>,
+    media: MediaConfig,
+    /// `media.public_ip` was picked from the interfaces, not configured.
+    auto_media_ip: bool,
 }
 
 impl AriaClient {
@@ -110,15 +114,16 @@ impl AriaClient {
         let (ctl_tx, ctl_rx) = mpsc::channel(128);
         let (events_tx, _) = broadcast::channel(256);
         let (dtmf_tx, dtmf_rx) = mpsc::unbounded_channel();
+        let media = MediaConfig {
+            public_ip: media_ip,
+            ports,
+            jitter: JitterTargets::default(),
+            apm: cfg.apm.into(),
+            srtp: cfg.srtp.into(),
+        };
         let actor = Actor {
             sip: sip_handle,
-            media: MediaConfig {
-                public_ip: media_ip,
-                ports,
-                jitter: JitterTargets::default(),
-                apm: cfg.apm.into(),
-                srtp: cfg.srtp.into(),
-            },
+            media: media.clone(),
             events: events_tx.clone(),
             dtmf_tx,
             accounts_by_id: HashMap::new(),
@@ -132,6 +137,8 @@ impl AriaClient {
         Ok(Self {
             ctl: ctl_tx,
             events: events_tx,
+            media,
+            auto_media_ip: cfg.media_ip.is_none(),
         })
     }
 
@@ -191,6 +198,25 @@ impl AriaClient {
     /// Fails if the call is not incoming or SDP/media negotiation fails.
     pub async fn answer(&self, call_id: u64) -> Result<(), ClientError> {
         self.ask(|tx| ActorCmd::Answer(call_id, tx)).await?
+    }
+
+    /// Answers an SDP `offer` that arrived outside this client's SIP stack (from a push
+    /// gateway that holds the dialog) and starts its media. No account needs to be
+    /// registered. Send [`ExternalCall::local_sdp`] back as the answer; the call is not
+    /// part of [`AriaClient::calls`] or the event stream.
+    ///
+    /// # Errors
+    /// Returns [`ClientError::Media`] if no port is free or the offer cannot be answered.
+    pub async fn answer_offer(
+        &self,
+        offer: &str,
+    ) -> Result<(ExternalCall, CallAudio), ClientError> {
+        let mut media = self.media.clone();
+        if self.auto_media_ip {
+            // The phone may have changed networks since the client started.
+            media.public_ip = default_media_ip();
+        }
+        ExternalCall::answer(&media, offer).await
     }
 
     /// Rejects an incoming call with SIP status `code` (e.g. `486` Busy Here, `603` Decline).

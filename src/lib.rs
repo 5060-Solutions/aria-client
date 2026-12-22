@@ -11,12 +11,14 @@
 
 mod audio;
 mod client;
+mod external;
 mod sdp;
 mod types;
 
 pub use aria_media::MediaStats;
 pub use audio::{AudioSink, CallAudio, FRAME_MS, FRAME_SAMPLES, InboundAudio, SAMPLE_RATE_HZ};
 pub use client::AriaClient;
+pub use external::ExternalCall;
 pub use types::{
     AccountSpec, Apm, CallDirection, CallInfo, CallState, ClientConfig, ClientError, ClientEvent,
     EndReason, FlowInfo, ListenerSpec, MediaSecurity, PbxFlavor, RegistrationState, SipTransport,
